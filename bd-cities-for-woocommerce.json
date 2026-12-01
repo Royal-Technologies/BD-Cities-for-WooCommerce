@@ -1,0 +1,21 @@
+{
+    "version":  "26.12.01",
+    "homepage":  "https://github.com/Royal-Technologies/BD-Cities-for-WooCommerce",
+    "download_url":  "https://github.com/Royal-Technologies/BD-Cities-for-WooCommerce/releases/latest/download/bd-cities-for-woocommerce.zip",
+    "tested":  "7.1",
+    "requires":  "5.8",
+    "requires_php":  "7.4",
+    "banners":  {
+                    "low":  "https://raw.githubusercontent.com/Royal-Technologies/BD-Cities-for-WooCommerce/main/assets/images/banner-772x250.jpg",
+                    "high":  "https://raw.githubusercontent.com/Royal-Technologies/BD-Cities-for-WooCommerce/main/assets/images/banner-1544x500.jpg"
+                },
+    "icons":  {
+                  "1x":  "https://raw.githubusercontent.com/Royal-Technologies/BD-Cities-for-WooCommerce/main/assets/images/icon-128x128.png",
+                  "2x":  "https://raw.githubusercontent.com/Royal-Technologies/BD-Cities-for-WooCommerce/main/assets/images/icon-256x256.png"
+              },
+    "sections":  {
+                     "description":  "\u003cp\u003e\u003cstrong\u003eBD Cities for WooCommerce\u003c/strong\u003e is a \u003cstrong\u003e100% Free \u0026amp; Open-Source\u003c/strong\u003e Bangladesh location \u0026amp; shipping zone plugin by Royal Technologies.\u003c/p\u003e\u003cp\u003eIt combines searchable Bangladesh district and city/thana dropdowns, an in-admin Custom City \u0026amp; District Manager (add, bulk-add, rename, hide, import/export), 5 built-in Bangladesh presets, 3-level WooCommerce shipping zone mode, HPOS compatibility, and WooCommerce Block Checkout support.\u003c/p\u003e",
+                     "installation":  "\u003col\u003e\u003cli\u003eUpload \u003ccode\u003ebd-cities-for-woocommerce.zip\u003c/code\u003e via \u003cstrong\u003eWordPress Admin \u0026gt; Plugins \u0026gt; Add New \u0026gt; Upload Plugin\u003c/strong\u003e.\u003c/li\u003e\u003cli\u003eActivate the plugin through the \u003cstrong\u003ePlugins\u003c/strong\u003e menu.\u003c/li\u003e\u003cli\u003eOpen \u003cstrong\u003eWooCommerce \u0026gt; BD Cities\u003c/strong\u003e to manage custom cities, switch between 2-Level and 3-Level modes, or choose a Bangladesh preset.\u003c/li\u003e\u003c/ol\u003e",
+                     "changelog":  "\u003cul\u003e\u003cli\u003e\u003cstrong\u003e26.12.01\u003c/strong\u003e (2026-12-01) \u0026mdash; Initial unified release combining Bangladesh districts/cities dropdowns with 3-level WooCommerce shipping zones, WP Admin Custom City \u0026amp; District Manager (single \u0026amp; bulk add, rename, hide/restore, delete, JSON import/export), 5 built-in presets, Classic \u0026amp; Block Checkout support, HPOS compatibility, Bangla (bn_BD) translation, interactive documentation, and GitHub auto-updates.\u003c/li\u003e\u003c/ul\u003e"
+                 }
+}

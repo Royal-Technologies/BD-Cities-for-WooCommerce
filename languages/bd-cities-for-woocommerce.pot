@@ -1,0 +1,1016 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: BD Cities for WooCommerce 26.12.01\n"
+"POT-Creation-Date: 2026-12-01 14:55+0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: bd-cities-for-woocommerce\n"
+
+#: bd-cities-for-woocommerce.php:147
+msgid "BD Cities for WooCommerce requires WooCommerce to be installed and active."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:76 includes/class-bd-cities-admin.php:544 includes/class-bd-cities-admin.php:547
+msgid "BD Cities for WooCommerce"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:77
+msgid "BD Cities"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:95
+msgid "Cities Manager"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:96
+msgid "Settings"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:134
+msgid "Saving..."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:135
+msgid "Loading..."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:136
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:137
+msgid "Permanently delete this custom city?"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:138
+msgid "Delete this custom district and all of its custom cities?"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:139
+msgid "Reset all custom cities, districts, and renames back to default? This cannot be undone."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:140
+msgid "Reset ALL settings and customizations back to factory defaults?"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:141
+msgid "Enter new name:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:142
+msgid "No cities match your search or filter."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:143 includes/class-bd-cities-admin.php:744
+msgid "Built-in"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:144 includes/class-bd-cities-admin.php:675 includes/class-bd-cities-admin.php:742
+msgid "Custom"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:145 includes/class-bd-cities-admin.php:747
+msgid "Renamed"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:146 includes/class-bd-cities-admin.php:621 includes/class-bd-cities-admin.php:678 includes/class-bd-cities-admin.php:750
+msgid "Hidden"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:147 includes/class-bd-cities-admin.php:682 includes/class-bd-cities-admin.php:754
+msgid "Rename"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:148 includes/class-bd-cities-admin.php:684 includes/class-bd-cities-admin.php:756
+msgid "Hide"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:149 includes/class-bd-cities-admin.php:684 includes/class-bd-cities-admin.php:756
+msgid "Restore"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:150 includes/class-bd-cities-admin.php:687 includes/class-bd-cities-admin.php:759
+msgid "Delete"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:151
+msgid "Save"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:152
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:165
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:208
+msgid "Restored hidden city \"%s\"."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:213
+msgid "Added \"%s\" successfully."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:245
+msgid "Bulk import complete: %1$d added, %2$d restored, %3$d skipped (duplicates/empty)."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:281
+msgid "City name updated."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:309
+msgid "City hidden from checkout."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:309
+msgid "City restored to checkout."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:335
+msgid "Custom city deleted."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:360
+msgid "District saved successfully."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:386
+msgid "District hidden from checkout."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:386
+msgid "District restored."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:408
+msgid "Custom district deleted."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:427
+msgid "Settings saved successfully."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:447
+msgid "All settings and custom locations have been reset to defaults."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:448
+msgid "All custom cities, districts, and renames have been reset."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:459 includes/class-bd-cities-admin.php:480
+msgid "Permission denied."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:549
+msgid "100% Free & Bangladesh Only"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:551
+msgid "Manage Bangladesh districts, custom checkout cities/thanas, and 3-level WooCommerce shipping zones."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:557
+msgid "Active Districts"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:561
+msgid "Active Cities"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:565
+msgid "Custom Added"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:568
+msgid "3-Level"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:568
+msgid "2-Level"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:569
+msgid "Mode"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:577
+msgid "Backup JSON imported successfully."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:578
+msgid "Please choose a valid JSON file to import."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:579
+msgid "Only .json backup files are allowed."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:580
+msgid "The uploaded file is not a valid BD Cities backup JSON."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:591
+msgid "Plugin sections"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:593
+msgid "Cities & Districts"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:596
+msgid "Mode & Checkout Settings"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:599
+msgid "Import / Export & Reset"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:602
+msgid "Shipping Zone Guide & Docs"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:611
+msgid "Add Custom City / Area"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:614
+msgid "Select District / Zone"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:632
+msgid "Enter city, thana, or area name (e.g. Uttara Sector 15)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:634
+msgid "Add City"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:639
+msgid "Bulk Add Multiple Cities (Comma or One Per Line)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:641
+msgid ""
+"Purbachal Sector 1\n"
+"Purbachal Sector 2\n"
+"Uttara Sector 16"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:642
+msgid "Bulk Add to Selected District"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:649
+msgid "Custom Districts & Sub-Zones"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:651
+msgid "Manage All Districts"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:654
+msgid "Need a separate shipping zone like \"Dhaka Sub-Area\" or \"Chattogram Metro\"? Add your own district/zone below, then assign cities to it."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:656
+msgid "New District / Sub-Zone Name"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:657
+msgid "Create District"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:663
+msgid "Code"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:664
+msgid "District Name"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:665 includes/class-bd-cities-admin.php:725
+msgid "Actions"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:704
+msgid "Cities & Areas"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:710
+msgid "Search cities in this district..."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:712
+msgid "All Cities"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:713
+msgid "Custom Only"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:714
+msgid "Renamed Only"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:715
+msgid "Hidden Only"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:723
+msgid "City / Area Name"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:724
+msgid "Status"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:730
+msgid "No cities found in this district. Add one above!"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:772
+msgid "1. Location Mode (2-Level vs 3-Level Shipping Zones)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:777
+msgid "2-Level Mode: District + Searchable City Dropdown"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:778
+msgid "Customers select their District in the State field, then choose their City / Thana / Area from a searchable dropdown. Use Dhaka Outside split to set separate Dhaka vs Outside Dhaka shipping zones."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:784
+msgid "3-Level Mode: Area, District inside WooCommerce State Field"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:785
+msgid "Outputs \"Area, District\" directly inside WooCommerce States so you can assign different shipping rates to individual areas (e.g. Mirpur vs Savar vs Gazipur) in native WooCommerce Shipping Zones."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:791
+msgid "3-Level Shipping Zone Options"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:794
+msgid "District Expansion Scope"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:796
+msgid "Expand Selected Districts Only (Recommended — keeps dropdown fast)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:797
+msgid "Expand All Active Districts into Areas"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:801
+msgid "Districts to Expand into Areas"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:804
+msgid "Dhaka Only"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:805
+msgid "Select All"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:806
+msgid "Clear"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:819
+msgid "Label Format"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:822
+msgid "City, District (e.g. Mirpur, Dhaka City)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:823
+msgid "District - City (e.g. Dhaka City - Mirpur)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:828
+msgid "Checkout City Field Behavior"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:831
+msgid "Auto-fill City from Selection (Keep Editable)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:832
+msgid "Hide City Field & Auto-Save Selected Area"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:833
+msgid "Leave City Field Unchanged"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:842
+msgid "2. Built-in Bangladesh Location Preset"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:843
+msgid "Choose which built-in Dhaka & Bangladesh area dataset to use as your base. Your custom-added cities are always preserved across preset changes."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:858
+msgid "3. Checkout Field & UX Options"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:861
+msgid "Country Field Behavior"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:864
+msgid "WooCommerce Default"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:865
+msgid "Pre-select Bangladesh (BD) if Unset"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:866
+msgid "Lock & Hide Country (Bangladesh Only Store)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:871
+msgid "Postcode / ZIP Behavior (Bangladesh)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:874
+msgid "WooCommerce Default (Required)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:875
+msgid "Make Postcode Optional"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:876
+msgid "Hide Postcode Field for Bangladesh"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:881
+msgid "District (State) Field Label"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:887
+msgid "City / Area Field Label"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:893
+msgid "Field Order Priorities"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:895
+msgid "District Priority:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:897
+msgid "City Priority:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:901
+msgid "Dropdown Options"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:904
+msgid "Sort cities alphabetically (A-Z)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:906
+msgid "Enable searchable dropdown (Select2 / Block Combobox)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:910
+msgid "Data Retention on Uninstall"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:913
+msgid "Delete all plugin settings and custom cities when uninstalling the plugin"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:918
+msgid "Save Settings"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:926
+msgid "Export Backup (JSON)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:927
+msgid "Download all your plugin settings, custom districts, added cities, renamed cities, and hidden overrides as a portable JSON file."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:932
+msgid "Download Backup JSON"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:938
+msgid "Import Backup (JSON)"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:939
+msgid "Restore or copy custom cities and settings from another site using a previously exported BD Cities JSON file."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:945
+msgid "Import JSON File"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:952
+msgid "Reset Customizations"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:953
+msgid "Use these options if you want to revert custom city edits or start fresh with default settings."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:955
+msgid "Reset Custom Cities & Districts Only"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:956
+msgid "Factory Reset Everything"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:963
+msgid "How to Configure WooCommerce Shipping Zones"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:966
+msgid "Standard Inside Dhaka vs Outside Dhaka (2-Level Mode):"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:967
+msgid "Keep the default \"65 Zones: Dhaka City + Dhaka Outside\" preset active. Go to WooCommerce → Settings → Shipping → Add shipping zone, select \"Dhaka City, Bangladesh\" for Zone 1, and select \"Dhaka Outside, Bangladesh\" or all remaining districts for Zone 2."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:970
+msgid "Per-Area / Upazila Shipping Charges (3-Level Mode):"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:971
+msgid "Switch Mode to \"3-Level Mode\" under Mode & Checkout Settings and pick which districts should expand into areas (e.g. Dhaka City, Dhaka Outside). Then open WooCommerce Shipping Zones and target exact areas like \"Mirpur, Dhaka City\" or \"Savar, Dhaka Outside\"."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:974
+msgid "Adding Your Own Cities:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:975
+msgid "Open the \"Cities & Districts\" tab, pick any district, and add new areas individually or in bulk. Customizations are stored safely in the database and persist through GitHub plugin updates."
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:981
+msgid "About & GitHub Auto-Updates"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:983
+msgid "Version:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:984
+msgid "Developer:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:985
+msgid "Address:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:986
+msgid "Email:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:987
+msgid "Website:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:988
+msgid "Phone:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:989
+msgid "GitHub Repository:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:990
+msgid "WooCommerce HPOS & Blocks:"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:990
+msgid "Supported"
+msgstr ""
+
+#: includes/class-bd-cities-admin.php:994
+msgid "Open Interactive Documentation"
+msgstr ""
+
+#: includes/class-bd-cities-checkout.php:141 includes/class-bd-cities-checkout.php:249
+msgid "District"
+msgstr ""
+
+#: includes/class-bd-cities-checkout.php:144 includes/class-bd-cities-checkout.php:252
+msgid "City / Area"
+msgstr ""
+
+#: includes/class-bd-cities-checkout.php:352 includes/class-bd-cities-checkout.php:355 includes/class-bd-cities-checkout.php:526
+msgid "Select City / Area..."
+msgstr ""
+
+#: includes/class-bd-cities-checkout.php:527
+msgid "Select District first..."
+msgstr ""
+
+#: includes/class-bd-cities-checkout.php:528
+msgid "Search or select city / area..."
+msgstr ""
+
+#: includes/class-bd-cities-checkout.php:529
+msgid "No matching city or area found."
+msgstr ""
+
+#: includes/class-bd-cities-checkout.php:530
+msgid "Type custom area..."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:196
+msgid "65 Zones: Dhaka City + Dhaka Outside (Detailed Areas)"
+msgstr ""
+
+#: includes/class-bd-cities-data.php:197
+msgid "Splits Dhaka into Dhaka City and Dhaka Outside (Savar, Ashulia, Dhamrai, Keraniganj, Dohar, Nawabganj) with courier-friendly areas."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:200
+msgid "64 Districts: Dhaka Combined Detailed Areas"
+msgstr ""
+
+#: includes/class-bd-cities-data.php:201
+msgid "Standard 64 districts with all Dhaka city and suburban areas combined under Dhaka."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:204
+msgid "64 Districts: Dhaka Local Areas"
+msgstr ""
+
+#: includes/class-bd-cities-data.php:205
+msgid "Standard 64 districts with compact Dhaka local area coverage."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:208
+msgid "64 Districts: Dhaka Metropolitan Thanas Only"
+msgstr ""
+
+#: includes/class-bd-cities-data.php:209
+msgid "Standard 64 districts with 41 Dhaka metropolitan thanas and upazilas for other districts."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:212
+msgid "64 Districts Only (Standard City Text Input)"
+msgstr ""
+
+#: includes/class-bd-cities-data.php:213
+msgid "Shows Bangladesh 64 districts in the State dropdown while keeping the City field as a standard text box."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:642 includes/class-bd-cities-data.php:700
+msgid "Please select a valid district."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:646
+msgid "City or area name cannot be empty."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:668
+msgid "\"%s\" already exists in this district."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:748
+msgid "District, original name, and new name are required."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:758
+msgid "Another city with this name already exists in this district."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:790
+msgid "City could not be found."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:806
+msgid "Invalid district or city."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:833
+msgid "Custom city not found."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:847
+msgid "Only custom-added cities can be deleted. Built-in cities can be hidden instead."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:867
+msgid "District name cannot be empty."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:916
+msgid "Invalid district code."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:941
+msgid "Custom district not found."
+msgstr ""
+
+#: includes/class-bd-cities-data.php:995
+msgid "Invalid BD Cities export file."
+msgstr ""
+
+#: includes/class-bd-cities-updater.php:328
+msgid "Release %s published on GitHub."
+msgstr ""
+
+#: includes/class-bd-cities-updater.php:596
+msgid "Check for Updates"
+msgstr ""
+
+#: includes/class-bd-cities-updater.php:621
+msgid "BD Cities for WooCommerce update available from GitHub: version %s."
+msgstr ""
+
+#: includes/class-bd-cities-updater.php:634
+msgid "BD Cities for WooCommerce is up to date (v%s)."
+msgstr ""
+
+#: includes/data/districts.php:12 includes/data/districts.php:78
+msgid "Bandarban"
+msgstr ""
+
+#: includes/data/districts.php:13 includes/data/districts.php:79
+msgid "Barguna"
+msgstr ""
+
+#: includes/data/districts.php:14 includes/data/districts.php:80
+msgid "Bogura"
+msgstr ""
+
+#: includes/data/districts.php:15 includes/data/districts.php:81
+msgid "Brahmanbaria"
+msgstr ""
+
+#: includes/data/districts.php:16 includes/data/districts.php:82
+msgid "Bagerhat"
+msgstr ""
+
+#: includes/data/districts.php:17 includes/data/districts.php:83
+msgid "Barishal"
+msgstr ""
+
+#: includes/data/districts.php:18 includes/data/districts.php:84
+msgid "Bhola"
+msgstr ""
+
+#: includes/data/districts.php:19 includes/data/districts.php:85
+msgid "Cumilla"
+msgstr ""
+
+#: includes/data/districts.php:20 includes/data/districts.php:86
+msgid "Chandpur"
+msgstr ""
+
+#: includes/data/districts.php:21 includes/data/districts.php:87
+msgid "Chattogram"
+msgstr ""
+
+#: includes/data/districts.php:22 includes/data/districts.php:88
+msgid "Cox's Bazar"
+msgstr ""
+
+#: includes/data/districts.php:23 includes/data/districts.php:89
+msgid "Chuadanga"
+msgstr ""
+
+#: includes/data/districts.php:24
+msgid "Dhaka"
+msgstr ""
+
+#: includes/data/districts.php:25 includes/data/districts.php:92
+msgid "Dinajpur"
+msgstr ""
+
+#: includes/data/districts.php:26 includes/data/districts.php:93
+msgid "Faridpur"
+msgstr ""
+
+#: includes/data/districts.php:27 includes/data/districts.php:94
+msgid "Feni"
+msgstr ""
+
+#: includes/data/districts.php:28 includes/data/districts.php:95
+msgid "Gopalganj"
+msgstr ""
+
+#: includes/data/districts.php:29 includes/data/districts.php:96
+msgid "Gazipur"
+msgstr ""
+
+#: includes/data/districts.php:30 includes/data/districts.php:97
+msgid "Gaibandha"
+msgstr ""
+
+#: includes/data/districts.php:31 includes/data/districts.php:98
+msgid "Habiganj"
+msgstr ""
+
+#: includes/data/districts.php:32 includes/data/districts.php:99
+msgid "Jamalpur"
+msgstr ""
+
+#: includes/data/districts.php:33 includes/data/districts.php:100
+msgid "Jashore"
+msgstr ""
+
+#: includes/data/districts.php:34 includes/data/districts.php:101
+msgid "Jhenaidah"
+msgstr ""
+
+#: includes/data/districts.php:35 includes/data/districts.php:102
+msgid "Joypurhat"
+msgstr ""
+
+#: includes/data/districts.php:36 includes/data/districts.php:103
+msgid "Jhalokati"
+msgstr ""
+
+#: includes/data/districts.php:37 includes/data/districts.php:104
+msgid "Kishoreganj"
+msgstr ""
+
+#: includes/data/districts.php:38 includes/data/districts.php:105
+msgid "Khulna"
+msgstr ""
+
+#: includes/data/districts.php:39 includes/data/districts.php:106
+msgid "Kurigram"
+msgstr ""
+
+#: includes/data/districts.php:40 includes/data/districts.php:107
+msgid "Khagrachhari"
+msgstr ""
+
+#: includes/data/districts.php:41 includes/data/districts.php:108
+msgid "Kushtia"
+msgstr ""
+
+#: includes/data/districts.php:42 includes/data/districts.php:109
+msgid "Lakshmipur"
+msgstr ""
+
+#: includes/data/districts.php:43 includes/data/districts.php:110
+msgid "Lalmonirhat"
+msgstr ""
+
+#: includes/data/districts.php:44 includes/data/districts.php:111
+msgid "Manikganj"
+msgstr ""
+
+#: includes/data/districts.php:45 includes/data/districts.php:112
+msgid "Mymensingh"
+msgstr ""
+
+#: includes/data/districts.php:46 includes/data/districts.php:113
+msgid "Munshiganj"
+msgstr ""
+
+#: includes/data/districts.php:47 includes/data/districts.php:114
+msgid "Madaripur"
+msgstr ""
+
+#: includes/data/districts.php:48 includes/data/districts.php:115
+msgid "Magura"
+msgstr ""
+
+#: includes/data/districts.php:49 includes/data/districts.php:116
+msgid "Moulvibazar"
+msgstr ""
+
+#: includes/data/districts.php:50 includes/data/districts.php:117
+msgid "Meherpur"
+msgstr ""
+
+#: includes/data/districts.php:51 includes/data/districts.php:118
+msgid "Narayanganj"
+msgstr ""
+
+#: includes/data/districts.php:52 includes/data/districts.php:119
+msgid "Netrakona"
+msgstr ""
+
+#: includes/data/districts.php:53 includes/data/districts.php:120
+msgid "Narsingdi"
+msgstr ""
+
+#: includes/data/districts.php:54 includes/data/districts.php:121
+msgid "Narail"
+msgstr ""
+
+#: includes/data/districts.php:55 includes/data/districts.php:122
+msgid "Natore"
+msgstr ""
+
+#: includes/data/districts.php:56 includes/data/districts.php:123
+msgid "Nawabganj"
+msgstr ""
+
+#: includes/data/districts.php:57 includes/data/districts.php:124
+msgid "Nilphamari"
+msgstr ""
+
+#: includes/data/districts.php:58 includes/data/districts.php:125
+msgid "Noakhali"
+msgstr ""
+
+#: includes/data/districts.php:59 includes/data/districts.php:126
+msgid "Naogaon"
+msgstr ""
+
+#: includes/data/districts.php:60 includes/data/districts.php:127
+msgid "Pabna"
+msgstr ""
+
+#: includes/data/districts.php:61 includes/data/districts.php:128
+msgid "Pirojpur"
+msgstr ""
+
+#: includes/data/districts.php:62 includes/data/districts.php:129
+msgid "Patuakhali"
+msgstr ""
+
+#: includes/data/districts.php:63 includes/data/districts.php:130
+msgid "Panchagarh"
+msgstr ""
+
+#: includes/data/districts.php:64 includes/data/districts.php:131
+msgid "Rajbari"
+msgstr ""
+
+#: includes/data/districts.php:65 includes/data/districts.php:132
+msgid "Rajshahi"
+msgstr ""
+
+#: includes/data/districts.php:66 includes/data/districts.php:133
+msgid "Rangpur"
+msgstr ""
+
+#: includes/data/districts.php:67 includes/data/districts.php:134
+msgid "Rangamati"
+msgstr ""
+
+#: includes/data/districts.php:68 includes/data/districts.php:135
+msgid "Sherpur"
+msgstr ""
+
+#: includes/data/districts.php:69 includes/data/districts.php:136
+msgid "Satkhira"
+msgstr ""
+
+#: includes/data/districts.php:70 includes/data/districts.php:137
+msgid "Sirajganj"
+msgstr ""
+
+#: includes/data/districts.php:71 includes/data/districts.php:138
+msgid "Sylhet"
+msgstr ""
+
+#: includes/data/districts.php:72 includes/data/districts.php:139
+msgid "Sunamganj"
+msgstr ""
+
+#: includes/data/districts.php:73 includes/data/districts.php:140
+msgid "Shariatpur"
+msgstr ""
+
+#: includes/data/districts.php:74 includes/data/districts.php:141
+msgid "Tangail"
+msgstr ""
+
+#: includes/data/districts.php:75 includes/data/districts.php:142
+msgid "Thakurgaon"
+msgstr ""
+
+#: includes/data/districts.php:90
+msgid "Dhaka City"
+msgstr ""
+
+#: includes/data/districts.php:91
+msgid "Dhaka Outside"
+msgstr ""
+

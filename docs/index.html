@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>BD Cities for WooCommerce — Documentation</title>
+	<style>
+		:root {
+			--bg-color: #f4f7f6;
+			--sidebar-bg: #ffffff;
+			--text-main: #0f172a;
+			--text-muted: #64748b;
+			--primary: #059669;
+			--primary-dark: #064e3b;
+			--primary-light: #ecfdf5;
+			--accent: #f59e0b;
+			--border: #e2e8f0;
+			--card-bg: #ffffff;
+			--sidebar-width: 300px;
+		}
+		* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+		body { display: flex; min-height: 100vh; background: var(--bg-color); color: var(--text-main); }
+
+		.sidebar {
+			width: var(--sidebar-width);
+			background: var(--sidebar-bg);
+			border-right: 1px solid var(--border);
+			display: flex;
+			flex-direction: column;
+			position: sticky;
+			top: 0;
+			height: 100vh;
+			flex-shrink: 0;
+		}
+		.sidebar-header {
+			padding: 20px;
+			border-bottom: 1px solid var(--border);
+			text-align: center;
+			background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+		}
+		.brand-row {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+			margin-bottom: 8px;
+		}
+		.brand-row img.logo {
+			width: 38px;
+			height: 38px;
+			border-radius: 9px;
+			box-shadow: 0 3px 10px rgba(6, 78, 59, 0.2);
+		}
+		.sidebar-header h2 {
+			font-size: 1rem;
+			font-weight: 700;
+			color: var(--primary-dark);
+			text-align: left;
+			line-height: 1.2;
+		}
+		.version-tag {
+			display: inline-block;
+			padding: 3px 10px;
+			border-radius: 999px;
+			background: var(--primary-light);
+			color: var(--primary);
+			font-size: 11px;
+			font-weight: 700;
+			border: 1px solid #a7f3d0;
+		}
+		.search-box {
+			position: relative;
+			margin-top: 14px;
+		}
+		.search-box input {
+			width: 100%;
+			padding: 9px 12px 9px 34px;
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			font-size: 13px;
+			background: #f8fafc;
+			outline: none;
+			transition: border-color 0.2s, box-shadow 0.2s;
+		}
+		.search-box input:focus {
+			border-color: var(--primary);
+			background: #ffffff;
+			box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+		}
+		.search-box svg {
+			position: absolute;
+			left: 11px;
+			top: 50%;
+			transform: translateY(-50%);
+			width: 15px;
+			height: 15px;
+			color: var(--text-muted);
+		}
+		.sidebar-content {
+			flex: 1;
+			overflow-y: auto;
+			padding: 12px 0;
+		}
+		.nav-group { margin-bottom: 10px; }
+		.nav-group-title {
+			padding: 7px 18px;
+			font-size: 0.72rem;
+			text-transform: uppercase;
+			letter-spacing: 0.07em;
+			color: var(--text-muted);
+			font-weight: 700;
+		}
+		.nav-items { list-style: none; }
+		.nav-item.hidden { display: none; }
+		.nav-link {
+			display: block;
+			padding: 8px 18px 8px 24px;
+			color: #334155;
+			text-decoration: none;
+			font-size: 0.88rem;
+			border-left: 3px solid transparent;
+			transition: all 0.15s ease;
+		}
+		.nav-link:hover { background: #f1f5f9; color: var(--primary); }
+		.nav-link.active {
+			background: var(--primary-light);
+			color: var(--primary-dark);
+			border-left-color: var(--primary);
+			font-weight: 600;
+		}
+
+		.main-content {
+			flex: 1;
+			padding: 20px 32px 48px;
+			overflow-y: auto;
+		}
+		.top-nav-bar {
+			max-width: 900px;
+			margin: 0 auto 16px;
+			padding: 10px 18px;
+			background: #ffffff;
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			flex-wrap: wrap;
+		}
+		.breadcrumb { font-size: 0.84rem; color: var(--text-muted); }
+		.breadcrumb strong { color: var(--text-main); }
+		.meta-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+		.pill {
+			display: inline-flex;
+			align-items: center;
+			padding: 4px 11px;
+			border-radius: 999px;
+			font-size: 0.74rem;
+			font-weight: 700;
+			background: #f1f5f9;
+			color: #475569;
+		}
+		.pill.version { background: var(--primary-light); color: var(--primary-dark); }
+		.pill.free { background: #fef3c7; color: #92400e; }
+
+		.content-container {
+			max-width: 900px;
+			margin: 0 auto;
+			background: var(--card-bg);
+			border: 1px solid var(--border);
+			border-radius: 14px;
+			padding: 32px 38px;
+			box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+		}
+		.doc-section { display: none; animation: fadeIn 0.2s ease; }
+		.doc-section.active { display: block; }
+		@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+		.doc-badge {
+			display: inline-block;
+			padding: 3px 10px;
+			border-radius: 6px;
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: uppercase;
+			background: var(--primary-light);
+			color: var(--primary-dark);
+			margin-bottom: 10px;
+		}
+		h1 { font-size: 1.75rem; color: var(--text-main); margin-bottom: 10px; }
+		h2 { font-size: 1.2rem; color: var(--primary-dark); margin: 24px 0 10px; }
+		p { color: #334155; line-height: 1.7; margin-bottom: 14px; }
+		ul, ol { margin: 10px 0 18px 22px; color: #334155; line-height: 1.75; }
+		li { margin-bottom: 6px; }
+		code {
+			background: #f1f5f9;
+			padding: 2px 6px;
+			border-radius: 5px;
+			font-size: 0.88em;
+			color: #0f172a;
+			font-family: Consolas, Monaco, monospace;
+		}
+		pre {
+			background: #0f172a;
+			color: #e2e8f0;
+			padding: 16px 18px;
+			border-radius: 10px;
+			overflow-x: auto;
+			font-size: 0.86rem;
+			line-height: 1.55;
+			margin: 14px 0 20px;
+		}
+		pre code { background: transparent; color: inherit; padding: 0; }
+		.callout {
+			background: var(--primary-light);
+			border-left: 4px solid var(--primary);
+			padding: 14px 18px;
+			border-radius: 8px;
+			margin: 16px 0;
+			color: #064e3b;
+		}
+		.feature-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 14px;
+			margin: 18px 0;
+		}
+		.feature-card {
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			padding: 16px;
+			background: #f8fafc;
+		}
+		.feature-card strong { display: block; color: var(--primary-dark); margin-bottom: 5px; }
+		.hero-banner {
+			width: 100%;
+			border-radius: 12px;
+			margin-bottom: 22px;
+			border: 1px solid var(--border);
+		}
+		.contact-card {
+			background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+			color: #ffffff;
+			border-radius: 12px;
+			padding: 22px 26px;
+			margin-top: 18px;
+		}
+		.contact-card h3 { margin-bottom: 10px; color: #34d399; }
+		.contact-card p { color: #e2e8f0; margin-bottom: 6px; }
+		.contact-card a { color: #fbbf24; text-decoration: none; }
+		@media (max-width: 900px) {
+			body { flex-direction: column; }
+			.sidebar { width: 100%; height: auto; position: static; }
+			.feature-grid { grid-template-columns: 1fr; }
+			.content-container { padding: 22px; }
+		}
+	</style>
+</head>
+<body>
+	<aside class="sidebar">
+		<div class="sidebar-header">
+			<div class="brand-row">
+				<img src="../assets/images/icon-128x128.png" alt="BD Cities Logo" class="logo" />
+				<h2>BD Cities for WooCommerce</h2>
+			</div>
+			<span class="version-tag">v26.12.01</span>
+			<div class="search-box">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+				<input type="search" id="doc-search" placeholder="Search documentation..." />
+			</div>
+		</div>
+		<div class="sidebar-content">
+			<div class="nav-group">
+				<div class="nav-group-title">Getting Started</div>
+				<ul class="nav-items">
+					<li class="nav-item"><a href="#overview" class="nav-link active">Overview &amp; Features</a></li>
+					<li class="nav-item"><a href="#installation" class="nav-link">Installation &amp; Updates</a></li>
+				</ul>
+			</div>
+			<div class="nav-group">
+				<div class="nav-group-title">Location Management</div>
+				<ul class="nav-items">
+					<li class="nav-item"><a href="#custom-cities" class="nav-link">Custom Cities &amp; Districts</a></li>
+					<li class="nav-item"><a href="#presets" class="nav-link">Built-in BD Presets</a></li>
+					<li class="nav-item"><a href="#import-export" class="nav-link">Import, Export &amp; Reset</a></li>
+				</ul>
+			</div>
+			<div class="nav-group">
+				<div class="nav-group-title">Shipping &amp; Checkout</div>
+				<ul class="nav-items">
+					<li class="nav-item"><a href="#two-level" class="nav-link">2-Level Dropdown Mode</a></li>
+					<li class="nav-item"><a href="#three-level" class="nav-link">3-Level Shipping Zones</a></li>
+					<li class="nav-item"><a href="#checkout-options" class="nav-link">Checkout &amp; Block Support</a></li>
+				</ul>
+			</div>
+			<div class="nav-group">
+				<div class="nav-group-title">Developers &amp; About</div>
+				<ul class="nav-items">
+					<li class="nav-item"><a href="#hooks" class="nav-link">Hooks &amp; Filters</a></li>
+					<li class="nav-item"><a href="#about" class="nav-link">About Royal Technologies</a></li>
+				</ul>
+			</div>
+		</div>
+	</aside>
+
+	<main class="main-content">
+		<div class="top-nav-bar">
+			<div class="breadcrumb">Documentation / <strong id="active-crumb">Overview &amp; Features</strong></div>
+			<div class="meta-pills">
+				<span class="pill free">100% Free Plugin</span>
+				<span class="pill version">v26.12.01</span>
+				<span class="pill">WooCommerce 6.0 – 11.3+</span>
+			</div>
+		</div>
+
+		<div class="content-container">
+			<section class="doc-section active" id="overview" data-title="Overview & Features">
+				<span class="doc-badge">Bangladesh Only</span>
+				<h1>BD Cities for WooCommerce</h1>
+				<img src="../assets/images/banner-1544x500.jpg" alt="BD Cities for WooCommerce Banner" class="hero-banner" />
+				<p><strong>BD Cities for WooCommerce</strong> combines searchable Bangladesh District &amp; City/Thana checkout dropdowns with native 3-Level WooCommerce Shipping Zones and a complete WordPress Admin Custom Location Manager.</p>
+				<div class="feature-grid">
+					<div class="feature-card">
+						<strong>Custom City &amp; District Manager</strong>
+						<p>Add single or bulk cities to any district, inline rename built-in areas, hide unused zones, or create custom sub-districts right from WP Admin.</p>
+					</div>
+					<div class="feature-card">
+						<strong>2-Level &amp; 3-Level Shipping Modes</strong>
+						<p>Switch seamlessly between District → City dropdowns and Area-level States (<code>Area, District</code>) for per-thana WooCommerce Shipping Zones.</p>
+					</div>
+					<div class="feature-card">
+						<strong>5 Curated Bangladesh Presets</strong>
+						<p>Includes Dhaka City + Dhaka Outside split (65 zones), Dhaka Combined Detailed, Dhaka Local, Dhaka 41 Thanas Only, and 64 Districts Only.</p>
+					</div>
+					<div class="feature-card">
+						<strong>Modern WooCommerce Ready</strong>
+						<p>Supports HPOS (<code>custom_order_tables</code>), WooCommerce Checkout Blocks, Classic Checkout, Cart Calculator, My Account, and Admin Order editing.</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="doc-section" id="installation" data-title="Installation & Updates">
+				<span class="doc-badge">Setup</span>
+				<h1>Installation &amp; GitHub Auto-Updates</h1>
+				<ol>
+					<li>Download <code>bd-cities-for-woocommerce.zip</code> from the <a href="https://github.com/Royal-Technologies/BD-Cities-for-WooCommerce/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> page.</li>
+					<li>Navigate to <strong>WordPress Admin → Plugins → Add New → Upload Plugin</strong>, upload the zip, and activate it.</li>
+					<li>Open <strong>WooCommerce → BD Cities</strong> to configure custom cities, modes, and checkout options.</li>
+				</ol>
+				<div class="callout">
+					<strong>Automatic GitHub Updates:</strong> The plugin connects directly to <code>Royal-Technologies/BD-Cities-for-WooCommerce</code> on GitHub and surfaces updates inside <strong>WordPress → Plugins</strong> with a manual <em>Check for Updates</em> link. Your custom cities and settings remain safely preserved in the database across every update.
+				</div>
+			</section>
+
+			<section class="doc-section" id="custom-cities" data-title="Custom Cities & Districts">
+				<span class="doc-badge">Location Manager</span>
+				<h1>Managing Custom Cities &amp; Districts</h1>
+				<p>Open <strong>WooCommerce → BD Cities → Cities &amp; Districts</strong> to customize every Bangladesh location without writing code:</p>
+				<ul>
+					<li><strong>Add Single City:</strong> Pick a district (e.g., <em>Dhaka City</em>, <em>Gazipur</em>, <em>Kushtia</em>), type the area name, and click <strong>Add City</strong>.</li>
+					<li><strong>Bulk Add Cities:</strong> Expand <em>Bulk Add Multiple Cities</em> and paste comma-separated or one-per-line areas. Duplicates are automatically skipped and hidden built-in cities are restored.</li>
+					<li><strong>Rename &amp; Hide Built-in Areas:</strong> Click <strong>Rename</strong> to edit any city inline (in English or Bengali) or <strong>Hide</strong> to remove it from checkout without deleting anything permanently.</li>
+					<li><strong>Custom Districts / Sub-Zones:</strong> Click <strong>Create District</strong> to add a custom shipping zone (e.g., <em>Dhaka Sub-Area</em>) and populate it with areas.</li>
+				</ul>
+			</section>
+
+			<section class="doc-section" id="presets" data-title="Built-in BD Presets">
+				<span class="doc-badge">Datasets</span>
+				<h1>Built-in Bangladesh Presets</h1>
+				<p>Switch datasets anytime under <strong>WooCommerce → BD Cities → Mode &amp; Checkout Settings</strong>:</p>
+				<ul>
+					<li><strong>65 Zones: Dhaka City + Dhaka Outside (Detailed Areas):</strong> Separates <code>Dhaka City</code> (BD-13) and <code>Dhaka Outside</code> (Savar, Ashulia, Dhamrai, Keraniganj, Dohar, Nawabganj) with courier-friendly delivery zones.</li>
+					<li><strong>64 Districts: Dhaka Combined Detailed Areas:</strong> Standard 64 districts with Dhaka city and suburban areas merged under Dhaka.</li>
+					<li><strong>64 Districts: Dhaka Local Areas:</strong> Standard 64 districts with compact Dhaka local coverage.</li>
+					<li><strong>64 Districts: Dhaka Metropolitan Thanas Only:</strong> 41 DMP Thanas in Dhaka plus upazilas for the remaining 63 districts.</li>
+					<li><strong>64 Districts Only (Standard City Text Input):</strong> Populates the 64 districts dropdown while leaving City as a free-text input.</li>
+				</ul>
+			</section>
+
+			<section class="doc-section" id="import-export" data-title="Import, Export & Reset">
+				<span class="doc-badge">Backup</span>
+				<h1>Import, Export &amp; Reset</h1>
+				<p>Under <strong>WooCommerce → BD Cities → Import / Export &amp; Reset</strong>, you can export all settings, custom districts, added cities, renames, and hidden overrides as a portable <code>.json</code> file and import it onto any other WordPress site.</p>
+			</section>
+
+			<section class="doc-section" id="two-level" data-title="2-Level Dropdown Mode">
+				<span class="doc-badge">Mode A</span>
+				<h1>2-Level Mode (District → Searchable City)</h1>
+				<p>Ideal for stores charging rates by District (e.g., <em>Dhaka City</em> vs <em>Dhaka Outside</em> vs <em>Other 62 Districts</em>):</p>
+				<ol>
+					<li>Keep <strong>2-Level Mode</strong> and the <strong>65 Zones: Dhaka City + Dhaka Outside</strong> preset selected.</li>
+					<li>Go to <strong>WooCommerce → Settings → Shipping → Shipping zones</strong>.</li>
+					<li>Create Zone 1 targeting <code>Dhaka City, Bangladesh</code> (e.g., Flat Rate 60 BDT).</li>
+					<li>Create Zone 2 targeting <code>Dhaka Outside, Bangladesh</code> (e.g., Flat Rate 100 BDT).</li>
+					<li>Create Zone 3 targeting <code>Bangladesh</code> (catch-all outside Dhaka, e.g., Flat Rate 130 BDT).</li>
+				</ol>
+			</section>
+
+			<section class="doc-section" id="three-level" data-title="3-Level Shipping Zones">
+				<span class="doc-badge">Mode B</span>
+				<h1>3-Level Mode (Area-Level Shipping Zones)</h1>
+				<p>Native WooCommerce Shipping Zones filter by Country and State, not by City. <strong>3-Level Mode</strong> outputs <code>City, District</code> entries directly inside WooCommerce States so you can assign exact rates to individual areas (e.g., <em>Mirpur</em> vs <em>Savar</em> vs <em>Kushtia Sadar</em>).</p>
+				<ul>
+					<li><strong>Selective District Expansion:</strong> Choose only specific districts (such as <em>Dhaka City</em> and <em>Dhaka Outside</em>) to expand into areas while keeping all other districts compact.</li>
+					<li><strong>Automatic City Sync:</strong> Automatically fills or saves the extracted City name onto the WooCommerce order so courier plugins and invoices continue working seamlessly.</li>
+				</ul>
+			</section>
+
+			<section class="doc-section" id="checkout-options" data-title="Checkout & Block Support">
+				<span class="doc-badge">Compatibility</span>
+				<h1>Checkout Optimization &amp; Block Checkout</h1>
+				<ul>
+					<li><strong>Country Field Behavior:</strong> Pre-select Bangladesh (<code>BD</code>) automatically or lock/hide the Country field for Bangladesh-only stores.</li>
+					<li><strong>Postcode / ZIP Behavior:</strong> Make Postcode optional or hide it completely for Bangladesh customers.</li>
+					<li><strong>WooCommerce Block Checkout:</strong> Attaches a React-compatible searchable area combobox to the Checkout Block city input, synchronizing selections cleanly with the Store API.</li>
+					<li><strong>HPOS &amp; Admin Order Edit:</strong> Compatible with High-Performance Order Storage and adds city autocomplete datalists to Admin Order Edit screens.</li>
+				</ul>
+			</section>
+
+			<section class="doc-section" id="hooks" data-title="Hooks & Filters">
+				<span class="doc-badge">Developers</span>
+				<h1>Developer Hooks &amp; Filters</h1>
+				<p>Customize districts, cities, or 3-level states programmatically via filters:</p>
+				<pre><code>// Modify active Bangladesh districts map.
+add_filter( 'bd_cities_districts', function( $districts, $include_disabled ) {
+    return $districts;
+}, 10, 2 );
+
+// Modify active cities grouped by district code.
+add_filter( 'bd_cities_places', function( $places ) {
+    return $places;
+} );
+
+// Modify generated 3-level WooCommerce states.
+add_filter( 'bd_cities_three_level_states', function( $states, $meta ) {
+    return $states;
+}, 10, 2 );</code></pre>
+			</section>
+
+			<section class="doc-section" id="about" data-title="About Royal Technologies">
+				<span class="doc-badge">Developer</span>
+				<h1>About Royal Technologies</h1>
+				<p>BD Cities for WooCommerce is built and maintained as a 100% free open-source contribution to the Bangladesh WordPress &amp; WooCommerce community.</p>
+				<div class="contact-card">
+					<h3>Royal Technologies</h3>
+					<p><strong>Address:</strong> D - 408, Housing Estate, Kushtia -7000</p>
+					<p><strong>Email:</strong> <a href="mailto:info@royaltechbd.com">info@royaltechbd.com</a></p>
+					<p><strong>Website:</strong> <a href="https://www.royaltechbd.com" target="_blank" rel="noopener noreferrer">https://www.royaltechbd.com</a></p>
+					<p><strong>Phone:</strong> <a href="tel:01552333272">01552333272</a></p>
+					<p><strong>GitHub:</strong> <a href="https://github.com/Royal-Technologies/BD-Cities-for-WooCommerce" target="_blank" rel="noopener noreferrer">https://github.com/Royal-Technologies/BD-Cities-for-WooCommerce</a></p>
+				</div>
+			</section>
+		</div>
+	</main>
+
+	<script>
+		(function () {
+			var links = document.querySelectorAll('.nav-link');
+			var sections = document.querySelectorAll('.doc-section');
+			var crumb = document.getElementById('active-crumb');
+			var searchInput = document.getElementById('doc-search');
+
+			function activateSection(id) {
+				var targetId = id ? id.replace('#', '') : 'overview';
+				var found = false;
+				sections.forEach(function (sec) {
+					var match = sec.id === targetId;
+					sec.classList.toggle('active', match);
+					if (match) {
+						found = true;
+						if (crumb) crumb.textContent = sec.getAttribute('data-title') || '';
+					}
+				});
+				if (!found && sections[0]) {
+					sections[0].classList.add('active');
+				}
+				links.forEach(function (lnk) {
+					lnk.classList.toggle('active', lnk.getAttribute('href') === '#' + targetId);
+				});
+			}
+
+			links.forEach(function (lnk) {
+				lnk.addEventListener('click', function (e) {
+					e.preventDefault();
+					var href = lnk.getAttribute('href');
+					history.replaceState(null, '', href);
+					activateSection(href);
+				});
+			});
+
+			if (window.location.hash) {
+				activateSection(window.location.hash);
+			}
+
+			if (searchInput) {
+				searchInput.addEventListener('input', function () {
+					var q = searchInput.value.toLowerCase().trim();
+					links.forEach(function (lnk) {
+						var item = lnk.closest('.nav-item');
+						var secId = lnk.getAttribute('href').replace('#', '');
+						var sec = document.getElementById(secId);
+						var text = (lnk.textContent + ' ' + (sec ? sec.textContent : '')).toLowerCase();
+						item.classList.toggle('hidden', q !== '' && text.indexOf(q) === -1);
+					});
+				});
+			}
+		})();
+	</script>
+</body>
+</html>

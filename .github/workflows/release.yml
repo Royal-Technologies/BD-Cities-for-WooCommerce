@@ -1,0 +1,72 @@
+name: Build & Release WordPress Plugin
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract Plugin Version
+        id: get_version
+        run: |
+          VERSION=$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/Ip' bd-cities-for-woocommerce.php | head -1 | tr -d '\r\n')
+          if [ -z "$VERSION" ]; then
+            echo "Error: Could not detect plugin version from bd-cities-for-woocommerce.php"
+            exit 1
+          fi
+          echo "Detected version: $VERSION"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+          if [ -n "$GITHUB_REF_NAME" ] && [[ "$GITHUB_REF_NAME" == v* ]]; then
+            echo "tag=$GITHUB_REF_NAME" >> $GITHUB_OUTPUT
+          else
+            echo "tag=v$VERSION" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Package Plugin (WordPress Standard Structure)
+        run: |
+          mkdir -p build_dir/bd-cities-for-woocommerce
+
+          rsync -av --exclude='.git*' \
+                    --exclude='.github*' \
+                    --exclude='build_dir' \
+                    --exclude='dist' \
+                    --exclude='package' \
+                    --exclude='scratch' \
+                    --exclude='AGENTS.md' \
+                    --exclude='GEMINI.md' \
+                    --exclude='INSTRUCTIONS.md' \
+                    --exclude='.agents' \
+                    --exclude='*.zip' \
+                    --exclude='*.bat' \
+                    ./ build_dir/bd-cities-for-woocommerce/
+
+          cd build_dir
+          zip -r ../bd-cities-for-woocommerce.zip bd-cities-for-woocommerce/
+          cd ..
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.get_version.outputs.tag }}
+          name: BD Cities for WooCommerce v${{ steps.get_version.outputs.version }}
+          files: bd-cities-for-woocommerce.zip
+          make_latest: true
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
