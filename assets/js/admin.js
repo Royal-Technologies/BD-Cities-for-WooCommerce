@@ -17,13 +17,165 @@
 			.replace(/'/g, '&#039;');
 	}
 
-	function showToast(message, isError) {
+	function showSaving(title, text) {
+		if (typeof window.Swal !== 'undefined') {
+			window.Swal.fire({
+				title: title || i18n.saving || 'Saving...',
+				text: text || i18n.savingText || 'Please wait while your changes are being saved.',
+				allowOutsideClick: false,
+				allowEscapeKey: false,
+				showConfirmButton: false,
+				didOpen: function () {
+					window.Swal.showLoading();
+				}
+			});
+		}
+	}
+
+	function showAlert(message, isError, title) {
+		var text = message || (isError ? (i18n.errorGeneric || 'Error') : (i18n.savedTitle || 'Saved!'));
+		var heading = title || (isError ? (i18n.errorTitle || 'Error') : (i18n.savedTitle || 'Saved!'));
+
+		if (typeof window.Swal !== 'undefined') {
+			return window.Swal.fire({
+				icon: isError ? 'error' : 'success',
+				title: heading,
+				text: text,
+				confirmButtonText: i18n.okBtn || 'OK',
+				confirmButtonColor: isError ? '#dc2626' : '#059669',
+				timer: isError ? undefined : 2400,
+				timerProgressBar: !isError
+			});
+		}
+
 		var $toast = $('#bd-cities-toast');
-		$toast.removeClass('is-error').toggleClass('is-error', !!isError).text(message).stop(true, true).fadeIn(150);
+		$toast.removeClass('is-error').toggleClass('is-error', !!isError).text(text).stop(true, true).fadeIn(150);
 		clearTimeout($toast.data('timer'));
 		$toast.data('timer', setTimeout(function () {
 			$toast.fadeOut(250);
 		}, 4000));
+	}
+
+	function confirmAction(text, confirmBtnText, onConfirm) {
+		if (typeof window.Swal !== 'undefined') {
+			window.Swal.fire({
+				icon: 'warning',
+				title: i18n.confirmTitle || 'Are you sure?',
+				text: text,
+				showCancelButton: true,
+				confirmButtonText: confirmBtnText || (i18n.okBtn || 'OK'),
+				cancelButtonText: i18n.cancelBtn || 'Cancel',
+				confirmButtonColor: '#dc2626',
+				cancelButtonColor: '#64748b',
+				reverseButtons: true
+			}).then(function (result) {
+				if (result && result.isConfirmed && typeof onConfirm === 'function') {
+					onConfirm();
+				}
+			});
+			return;
+		}
+
+		if (window.confirm(text)) {
+			if (typeof onConfirm === 'function') {
+				onConfirm();
+			}
+		}
+	}
+
+	function promptText(title, label, defaultValue, onSubmit) {
+		if (typeof window.Swal !== 'undefined') {
+			window.Swal.fire({
+				title: title,
+				input: 'text',
+				inputLabel: label,
+				inputValue: defaultValue || '',
+				showCancelButton: true,
+				confirmButtonText: i18n.saveBtn || 'Save',
+				cancelButtonText: i18n.cancelBtn || 'Cancel',
+				confirmButtonColor: '#059669',
+				cancelButtonColor: '#64748b',
+				inputValidator: function (value) {
+					if (!value || !value.trim()) {
+						return i18n.nameRequired || 'Please enter a valid name.';
+					}
+				}
+			}).then(function (result) {
+				if (result && result.isConfirmed && typeof onSubmit === 'function') {
+					onSubmit(String(result.value || '').trim());
+				}
+			});
+			return;
+		}
+
+		var entered = window.prompt(label || title, defaultValue || '');
+		if (entered && entered.trim() && typeof onSubmit === 'function') {
+			onSubmit(entered.trim());
+		}
+	}
+
+	function extractErrorMessage(xhr) {
+		if (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
+			return xhr.responseJSON.data.message;
+		}
+		if (xhr && xhr.responseText) {
+			try {
+				var parsed = JSON.parse(xhr.responseText);
+				if (parsed && parsed.data && parsed.data.message) {
+					return parsed.data.message;
+				}
+			} catch (e) {
+				// Ignore non-JSON response text.
+			}
+		}
+		return i18n.errorGeneric || 'Something went wrong. Please try again.';
+	}
+
+	function refreshThreeLevelDistrictPicker(activeDistricts, selectedDistricts) {
+		if (!activeDistricts || typeof activeDistricts !== 'object') {
+			return;
+		}
+		var $grid = $('#bd-three-level-district-picker .bd-checkbox-grid');
+		if (!$grid.length) {
+			return;
+		}
+		var selectedMap = {};
+		if (Array.isArray(selectedDistricts)) {
+			for (var i = 0; i < selectedDistricts.length; i++) {
+				selectedMap[String(selectedDistricts[i])] = true;
+			}
+		}
+		var html = '';
+		var codes = Object.keys(activeDistricts);
+		for (var j = 0; j < codes.length; j++) {
+			var code = codes[j];
+			var checked = selectedMap[code] ? ' checked' : '';
+			html += '<label class="bd-check-chip">' +
+				'<input type="checkbox" name="settings[three_level_districts][]" value="' + escapeHtml(code) + '"' + checked + ' />' +
+				'<span>' + escapeHtml(activeDistricts[code]) + '</span>' +
+				'</label>';
+		}
+		$grid.html(html);
+	}
+
+	function handleInitialNotice() {
+		var notice = bdCitiesAdmin.initialNotice;
+		if (!notice || !notice.message) {
+			return;
+		}
+		var isError = notice.type === 'error';
+		var title = isError ? (i18n.errorTitle || 'Error') : (i18n.successTitle || 'Success');
+		showAlert(notice.message, isError, title);
+
+		if (window.history && typeof window.history.replaceState === 'function' && window.location.search.indexOf('bd_notice=') !== -1) {
+			var cleanSearch = window.location.search
+				.replace(/([?&])bd_notice=[^&]*(&|$)/, function (match, p1, p2) {
+					return (p1 === '?' && p2) ? '?' : (p2 ? p1 : '');
+				})
+				.replace(/[?&]$/, '');
+			var cleanUrl = window.location.pathname + cleanSearch + window.location.hash;
+			window.history.replaceState(null, '', cleanUrl);
+		}
 	}
 
 	function updateStats(stats) {
@@ -41,6 +193,16 @@
 		}
 	}
 
+	function syncDistrictComboboxDisplay() {
+		var $input = $('#bd-district-combobox-input');
+		var $select = $('#bd-district-select');
+		if (!$input.length || !$select.length) {
+			return;
+		}
+		var text = $select.find('option:selected').text().trim();
+		$input.val(text);
+	}
+
 	function updateDistrictOptionCount(districtCode, cities) {
 		var activeCount = 0;
 		for (var i = 0; i < cities.length; i++) {
@@ -50,9 +212,10 @@
 		}
 		var $opt = $('#bd-district-select option[value="' + districtCode + '"]');
 		if ($opt.length) {
-			var baseLabel = $opt.text().replace(/\s*\(\d+\)(\s*\[.*\])?$/, '');
-			var hiddenSuffix = $opt.text().indexOf('[') !== -1 ? ' ' + $opt.text().slice($opt.text().indexOf('[')) : '';
+			var baseLabel = $opt.text().replace(/\s*\(\d+\)(\s*\[.*\])?$/, '').trim();
+			var hiddenSuffix = $opt.text().indexOf('[') !== -1 ? ' ' + $opt.text().slice($opt.text().indexOf('[')).trim() : '';
 			$opt.text(baseLabel + ' (' + activeCount + ')' + hiddenSuffix);
+			syncDistrictComboboxDisplay();
 		}
 	}
 
@@ -133,27 +296,43 @@
 		currentCities = rows;
 	}
 
-	function postAjax(action, payload, onSuccess) {
+	function postAjax(action, payload, onSuccess, options) {
+		var opts = options || {};
+		var $btn = opts.button ? $(opts.button) : null;
+		if ($btn && $btn.length) {
+			$btn.prop('disabled', true);
+		}
+		if (!opts.silent) {
+			showSaving(opts.savingTitle, opts.savingText);
+		}
+
 		var req = $.extend({ action: action, nonce: bdCitiesAdmin.nonce }, payload);
-		$.post(bdCitiesAdmin.ajaxUrl, req)
+		return $.post(bdCitiesAdmin.ajaxUrl, req)
 			.done(function (res) {
 				if (res && res.success) {
 					if (res.data && res.data.stats) {
 						updateStats(res.data.stats);
 					}
 					if (res.data && res.data.message) {
-						showToast(res.data.message, false);
+						showAlert(res.data.message, false, opts.title || i18n.savedTitle || 'Saved!');
+					} else if (!opts.silent && typeof window.Swal !== 'undefined') {
+						window.Swal.close();
 					}
 					if (typeof onSuccess === 'function') {
 						onSuccess(res.data || {});
 					}
 				} else {
 					var errMsg = (res && res.data && res.data.message) ? res.data.message : (i18n.errorGeneric || 'Error');
-					showToast(errMsg, true);
+					showAlert(errMsg, true, i18n.errorTitle || 'Error');
 				}
 			})
-			.fail(function () {
-				showToast(i18n.errorGeneric || 'Error', true);
+			.fail(function (xhr) {
+				showAlert(extractErrorMessage(xhr), true, i18n.errorTitle || 'Error');
+			})
+			.always(function () {
+				if ($btn && $btn.length) {
+					$btn.prop('disabled', false);
+				}
 			});
 	}
 
@@ -161,14 +340,24 @@
 		if (!Array.isArray(districts)) {
 			return;
 		}
-		var selectedVal = $('#bd-district-select').val();
+		var $select = $('#bd-district-select');
+		var selectedVal = $select.val();
+		var existingCounts = {};
+		$select.find('option').each(function () {
+			var match = $(this).text().match(/\((\d+)\)/);
+			if (match) {
+				existingCounts[$(this).val()] = match[1];
+			}
+		});
+
 		var optionsHtml = '';
 		var tbodyHtml = '';
 
 		for (var i = 0; i < districts.length; i++) {
 			var d = districts[i];
+			var countSuffix = typeof existingCounts[d.code] !== 'undefined' ? ' (' + existingCounts[d.code] + ')' : '';
 			var hiddenLabel = d.hidden ? ' [' + (i18n.hiddenBadge || 'Hidden') + ']' : '';
-			optionsHtml += '<option value="' + escapeHtml(d.code) + '"' + (d.code === selectedVal ? ' selected' : '') + '>' + escapeHtml(d.name) + hiddenLabel + '</option>';
+			optionsHtml += '<option value="' + escapeHtml(d.code) + '"' + (d.code === selectedVal ? ' selected' : '') + '>' + escapeHtml(d.name) + countSuffix + hiddenLabel + '</option>';
 
 			var badges = '';
 			if (d.source === 'custom') {
@@ -190,8 +379,227 @@
 			tbodyHtml += '</td></tr>';
 		}
 
-		$('#bd-district-select').html(optionsHtml);
+		$select.html(optionsHtml);
 		$('#bd-districts-tbody').html(tbodyHtml);
+		syncDistrictComboboxDisplay();
+	}
+
+	function initDistrictCombobox() {
+		var $wrap = $('#bd-district-combobox');
+		var $input = $('#bd-district-combobox-input');
+		var $toggle = $wrap.find('.bd-combobox-toggle');
+		var $list = $('#bd-district-combobox-list');
+		var $select = $('#bd-district-select');
+
+		if (!$wrap.length || !$input.length || !$list.length || !$select.length) {
+			return;
+		}
+
+		var justFocused = false;
+
+		function getOptions() {
+			var opts = [];
+			$select.find('option').each(function () {
+				var $opt = $(this);
+				var label = $opt.text().trim();
+				var baseName = label.replace(/\s*\(\d+\)(\s*\[.*\])?$/, '').replace(/\s*\[.*\]$/, '').trim();
+				opts.push({
+					code: String($opt.val() || ''),
+					label: label,
+					baseName: baseName
+				});
+			});
+			return opts;
+		}
+
+		function closeDropdown() {
+			$list.hide();
+			$input.attr('aria-expanded', 'false');
+		}
+
+		function commitSelection(opt) {
+			$input.val(opt.label);
+			closeDropdown();
+			if (String($select.val()) !== opt.code) {
+				$select.val(opt.code).trigger('change');
+			}
+		}
+
+		function moveHighlight(delta) {
+			var $items = $list.find('li:not(.is-empty)');
+			if (!$items.length) {
+				return;
+			}
+			var currentIdx = -1;
+			$items.each(function (idx) {
+				if ($(this).hasClass('is-highlighted')) {
+					currentIdx = idx;
+					return false;
+				}
+			});
+			if (currentIdx === -1) {
+				$items.each(function (idx) {
+					if ($(this).hasClass('is-active')) {
+						currentIdx = idx;
+						return false;
+					}
+				});
+			}
+			var nextIdx = currentIdx === -1
+				? (delta > 0 ? 0 : $items.length - 1)
+				: (currentIdx + delta + $items.length) % $items.length;
+
+			$items.removeClass('is-highlighted');
+			var $next = $items.eq(nextIdx).addClass('is-highlighted');
+			if ($next[0] && typeof $next[0].scrollIntoView === 'function') {
+				$next[0].scrollIntoView({ block: 'nearest' });
+			}
+		}
+
+		function renderDropdown(filterText) {
+			var options = getOptions();
+			var query = (filterText || '').toLowerCase().trim();
+			var selectedCode = String($select.val() || '');
+			var matched = options.filter(function (opt) {
+				return !query
+					|| opt.label.toLowerCase().indexOf(query) !== -1
+					|| opt.code.toLowerCase().indexOf(query) !== -1;
+			});
+
+			$list.empty();
+
+			if (!matched.length) {
+				$list.append($('<li class="is-empty"></li>').text(i18n.noDistrictMatch || 'No matching district found.'));
+			} else {
+				for (var i = 0; i < matched.length; i++) {
+					(function (opt, idx) {
+						var $li = $('<li role="option"></li>')
+							.text(opt.label)
+							.attr('data-code', opt.code)
+							.attr('data-label', opt.label);
+						if (opt.code === selectedCode) {
+							$li.addClass('is-active');
+						}
+						if (query && idx === 0) {
+							$li.addClass('is-highlighted');
+						}
+						$li.on('mousedown', function (ev) {
+							ev.preventDefault();
+							commitSelection(opt);
+						});
+						$list.append($li);
+					})(matched[i], i);
+				}
+			}
+
+			$list.show();
+			$input.attr('aria-expanded', 'true');
+
+			if (!query) {
+				var activeEl = $list.find('li.is-active')[0];
+				if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+					activeEl.scrollIntoView({ block: 'nearest' });
+				}
+			}
+		}
+
+		$input.on('focus', function () {
+			justFocused = true;
+			if ($input.val()) {
+				$input[0].select();
+			}
+			renderDropdown('');
+		});
+
+		$input.on('mouseup', function (ev) {
+			if (justFocused) {
+				justFocused = false;
+				if ($input.val()) {
+					ev.preventDefault();
+				}
+			}
+		});
+
+		$input.on('click', function () {
+			if (!$list.is(':visible')) {
+				renderDropdown('');
+			}
+		});
+
+		$toggle.on('mousedown', function (ev) {
+			ev.preventDefault();
+			if ($list.is(':visible')) {
+				closeDropdown();
+			} else {
+				$input.focus();
+				renderDropdown('');
+			}
+		});
+
+		$input.on('input', function () {
+			justFocused = false;
+			renderDropdown($input.val());
+		});
+
+		$input.on('keydown', function (ev) {
+			if (ev.key === 'ArrowDown') {
+				ev.preventDefault();
+				if (!$list.is(':visible')) {
+					renderDropdown('');
+				}
+				moveHighlight(1);
+			} else if (ev.key === 'ArrowUp') {
+				ev.preventDefault();
+				if (!$list.is(':visible')) {
+					renderDropdown('');
+				}
+				moveHighlight(-1);
+			} else if (ev.key === 'Enter') {
+				if ($list.is(':visible')) {
+					ev.preventDefault();
+					var $target = $list.find('li.is-highlighted:not(.is-empty)').first();
+					if (!$target.length) {
+						$target = $list.find('li:not(.is-empty)').first();
+					}
+					if ($target.length) {
+						commitSelection({
+							code: String($target.attr('data-code') || ''),
+							label: String($target.attr('data-label') || '')
+						});
+					}
+				}
+			} else if (ev.key === 'Escape') {
+				closeDropdown();
+				syncDistrictComboboxDisplay();
+			}
+		});
+
+		$input.on('blur', function () {
+			setTimeout(function () {
+				var typed = ($input.val() || '').toLowerCase().trim();
+				if (typed) {
+					var options = getOptions();
+					var match = null;
+					for (var i = 0; i < options.length; i++) {
+						if (options[i].label.toLowerCase() === typed || options[i].baseName.toLowerCase() === typed) {
+							match = options[i];
+							break;
+						}
+					}
+					if (match) {
+						$input.val(match.label);
+						if (String($select.val()) !== match.code) {
+							$select.val(match.code).trigger('change');
+						}
+					} else {
+						syncDistrictComboboxDisplay();
+					}
+				} else {
+					syncDistrictComboboxDisplay();
+				}
+				closeDropdown();
+			}, 150);
+		});
 	}
 
 	$(function () {
@@ -199,15 +607,19 @@
 			cacheInitialRows();
 		}
 
+		initDistrictCombobox();
+		handleInitialNotice();
+
 		// District change loads cities.
 		$('#bd-district-select').on('change', function () {
 			var code = $(this).val();
-			var title = $(this).find('option:selected').text().replace(/\s*\(\d+\).*$/, '');
-			$('#bd-current-district-heading').text(title + ' — Cities & Areas');
+			var title = $(this).find('option:selected').text().replace(/\s*\(\d+\).*$/, '').trim();
+			syncDistrictComboboxDisplay();
+			$('#bd-current-district-heading').text(title + ' — ' + (i18n.citiesAndAreas || 'Cities & Areas'));
 			postAjax('bd_cities_get_district_cities', { district_code: code }, function (data) {
 				renderCitiesTable(data.cities || []);
 				updateDistrictOptionCount(code, data.cities || []);
-			});
+			}, { silent: true });
 		});
 
 		// Live search & filter.
@@ -230,7 +642,7 @@
 				$('#bd-new-city-name').val('').focus();
 				renderCitiesTable(data.cities || []);
 				updateDistrictOptionCount(districtCode, data.cities || []);
-			});
+			}, { button: $(this).find('button[type="submit"]') });
 		});
 
 		// Bulk add cities.
@@ -245,7 +657,7 @@
 				$('#bd-bulk-cities-text').val('');
 				renderCitiesTable(data.cities || []);
 				updateDistrictOptionCount(districtCode, data.cities || []);
-			});
+			}, { button: $(this).find('button[type="submit"]') });
 		});
 
 		// Inline city rename.
@@ -286,7 +698,17 @@
 			}, function (data) {
 				renderCitiesTable(data.cities || []);
 				updateDistrictOptionCount(districtCode, data.cities || []);
-			});
+			}, { button: this });
+		});
+
+		$('#bd-cities-tbody').on('keydown', '.bd-inline-edit-input', function (e) {
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				$(this).closest('.bd-inline-edit-box').find('.bd-save-inline-city').trigger('click');
+			} else if (e.key === 'Escape') {
+				e.preventDefault();
+				renderCitiesTable(currentCities);
+			}
 		});
 
 		// Hide / Restore city.
@@ -303,25 +725,29 @@
 			}, function (data) {
 				renderCitiesTable(data.cities || []);
 				updateDistrictOptionCount(districtCode, data.cities || []);
-			});
+			}, { button: this });
 		});
 
 		// Delete custom city.
 		$('#bd-cities-tbody').on('click', '.bd-delete-city', function () {
-			if (!window.confirm(i18n.confirmDeleteCity || 'Delete this city?')) {
-				return;
-			}
-			var $tr = $(this).closest('tr');
+			var $btn = $(this);
+			var $tr = $btn.closest('tr');
 			var districtCode = $('#bd-district-select').val();
 			var originalName = $tr.attr('data-original');
 
-			postAjax('bd_cities_delete_city', {
-				district_code: districtCode,
-				city_name: originalName
-			}, function (data) {
-				renderCitiesTable(data.cities || []);
-				updateDistrictOptionCount(districtCode, data.cities || []);
-			});
+			confirmAction(
+				i18n.confirmDeleteCity || 'Permanently delete this custom city?',
+				i18n.confirmDeleteBtn || i18n.deleteBtn || 'Delete',
+				function () {
+					postAjax('bd_cities_delete_city', {
+						district_code: districtCode,
+						city_name: originalName
+					}, function (data) {
+						renderCitiesTable(data.cities || []);
+						updateDistrictOptionCount(districtCode, data.cities || []);
+					}, { button: $btn });
+				}
+			);
 		});
 
 		// District manager drawer toggle.
@@ -342,7 +768,7 @@
 				if (data.district && data.district.code) {
 					$('#bd-district-select').val(data.district.code).trigger('change');
 				}
-			});
+			}, { button: $(this).find('button[type="submit"]') });
 		});
 
 		// Rename district.
@@ -350,13 +776,20 @@
 			var $tr = $(this).closest('tr');
 			var code = $tr.attr('data-code');
 			var oldName = $tr.find('.bd-dist-name').text().trim();
-			var newName = window.prompt(i18n.enterNewName || 'Enter new name:', oldName);
-			if (!newName || !newName.trim() || newName.trim() === oldName) {
-				return;
-			}
-			postAjax('bd_cities_save_district', { code: code, name: newName.trim() }, function (data) {
-				rebuildDistrictSelectors(data.districts);
-			});
+
+			promptText(
+				i18n.renameDistrictTitle || 'Rename District',
+				i18n.enterNewName || 'Enter new name:',
+				oldName,
+				function (newName) {
+					if (!newName || newName === oldName) {
+						return;
+					}
+					postAjax('bd_cities_save_district', { code: code, name: newName }, function (data) {
+						rebuildDistrictSelectors(data.districts);
+					});
+				}
+			);
 		});
 
 		// Toggle district visibility.
@@ -366,20 +799,25 @@
 			var hide = $(this).attr('data-hide');
 			postAjax('bd_cities_toggle_district', { code: code, hide: hide }, function (data) {
 				rebuildDistrictSelectors(data.districts);
-			});
+			}, { button: this });
 		});
 
 		// Delete custom district.
 		$('#bd-districts-tbody').on('click', '.bd-delete-dist', function () {
-			if (!window.confirm(i18n.confirmDeleteDist || 'Delete this custom district?')) {
-				return;
-			}
-			var $tr = $(this).closest('tr');
+			var $btn = $(this);
+			var $tr = $btn.closest('tr');
 			var code = $tr.attr('data-code');
-			postAjax('bd_cities_delete_district', { code: code }, function (data) {
-				rebuildDistrictSelectors(data.districts);
-				$('#bd-district-select').trigger('change');
-			});
+
+			confirmAction(
+				i18n.confirmDeleteDist || 'Delete this custom district and all of its custom cities?',
+				i18n.confirmDeleteBtn || i18n.deleteBtn || 'Delete',
+				function () {
+					postAjax('bd_cities_delete_district', { code: code }, function (data) {
+						rebuildDistrictSelectors(data.districts);
+						$('#bd-district-select').trigger('change');
+					}, { button: $btn });
+				}
+			);
 		});
 
 		// Settings UI conditional blocks.
@@ -419,42 +857,85 @@
 			$('input[name="settings[three_level_districts][]"]').prop('checked', false);
 		});
 
-		// Save settings via AJAX.
-		$('#bd-settings-form').on('submit', function (e) {
+		// Save settings via AJAX (delegated, guarded against fallback hidden action/nonce collision).
+		$(document).on('submit', '#bd-settings-form', function (e) {
 			e.preventDefault();
-			var serialized = $(this).serialize();
-			$.post(bdCitiesAdmin.ajaxUrl, serialized + '&action=bd_cities_save_settings&nonce=' + encodeURIComponent(bdCitiesAdmin.nonce))
+			var $form = $(this);
+			if ($form.data('saving')) {
+				return;
+			}
+
+			var $btn = $('#bd-save-settings-btn');
+			if (!$btn.length) {
+				$btn = $form.find('button[type="submit"]').first();
+			}
+			var originalBtnText = $btn.text() || i18n.saveSettingsBtn || 'Save Settings';
+
+			var fields = $form.serializeArray().filter(function (item) {
+				return item && typeof item.name === 'string' && item.name.indexOf('settings[') === 0;
+			});
+			fields.push({ name: 'action', value: 'bd_cities_save_settings' });
+			fields.push({ name: 'nonce', value: bdCitiesAdmin.nonce });
+
+			$form.data('saving', true);
+			$btn.prop('disabled', true).text(i18n.saving || 'Saving...');
+			showSaving();
+
+			$.post(bdCitiesAdmin.ajaxUrl, $.param(fields))
 				.done(function (res) {
 					if (res && res.success) {
-						if (res.data && res.data.stats) {
-							updateStats(res.data.stats);
+						var data = res.data || {};
+						if (data.stats) {
+							updateStats(data.stats);
 						}
-						if (res.data && res.data.settings) {
-							$('#bd-stat-mode').text(res.data.settings.mode === 'three_level' ? '3-Level' : '2-Level');
+						if (data.settings) {
+							$('#bd-stat-mode').text(
+								data.settings.mode === 'three_level'
+									? (i18n.modeThreeLevel || '3-Level')
+									: (i18n.modeTwoLevel || '2-Level')
+							);
+							if (data.active_districts) {
+								refreshThreeLevelDistrictPicker(data.active_districts, data.settings.three_level_districts);
+							}
 						}
-						showToast(res.data.message || 'Saved', false);
+						showAlert(data.message || 'Settings saved successfully.', false, i18n.savedTitle || 'Saved!');
 					} else {
-						showToast((res && res.data && res.data.message) ? res.data.message : (i18n.errorGeneric || 'Error'), true);
+						var errMsg = (res && res.data && res.data.message) ? res.data.message : (i18n.errorGeneric || 'Error');
+						showAlert(errMsg, true, i18n.errorTitle || 'Error');
 					}
 				})
-				.fail(function () {
-					showToast(i18n.errorGeneric || 'Error', true);
+				.fail(function (xhr) {
+					showAlert(extractErrorMessage(xhr), true, i18n.errorTitle || 'Error');
+				})
+				.always(function () {
+					$form.data('saving', false);
+					$btn.prop('disabled', false).text(originalBtnText);
 				});
 		});
 
 		// Reset buttons.
 		$('#bd-reset-custom-btn').on('click', function () {
-			if (!window.confirm(i18n.confirmResetCustom || 'Reset custom locations?')) {
-				return;
-			}
-			postAjax('bd_cities_reset_custom', { reset_settings: '0' });
+			var $btn = $(this);
+			confirmAction(
+				i18n.confirmResetCustom || 'Reset custom locations?',
+				i18n.confirmResetBtn || 'Yes, Reset',
+				function () {
+					postAjax('bd_cities_reset_custom', { reset_settings: '0' }, null, { button: $btn });
+				}
+			);
 		});
 
 		$('#bd-reset-all-btn').on('click', function () {
-			if (!window.confirm(i18n.confirmResetAll || 'Reset everything?')) {
-				return;
-			}
-			postAjax('bd_cities_reset_custom', { reset_settings: '1' });
+			var $btn = $(this);
+			confirmAction(
+				i18n.confirmResetAll || 'Reset everything?',
+				i18n.confirmResetBtn || 'Yes, Reset',
+				function () {
+					postAjax('bd_cities_reset_custom', { reset_settings: '1' }, function () {
+						$('#bd-stat-mode').text(i18n.modeTwoLevel || '2-Level');
+					}, { button: $btn });
+				}
+			);
 		});
 	});
 })(jQuery);

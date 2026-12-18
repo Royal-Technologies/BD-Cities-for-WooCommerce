@@ -7,7 +7,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 6.0
 WC tested up to: 11.3
-Stable tag: 26.12.01
+Stable tag: 26.12.18.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,25 @@ The plugin checks `https://github.com/Royal-Technologies/BD-Cities-for-WooCommer
 3. Classic & Block Checkout with searchable District and City/Area selection.
 
 == Changelog ==
+
+= 26.12.18.4 =
+* Fix: Closed the Block Checkout City / Area dropdown immediately after clicking or pressing Enter on an item, and prevented a stale React state revert when changing District while a City is already entered.
+* Fix: Enabled full searchable City / Area dropdown suggestions for non-expanded districts and clean City auto-fill for expanded areas in 3-Level Mode across both Classic and Block Checkout.
+
+= 26.12.18.3 =
+* Enhancement: Added an immediate SweetAlert2 "Saving..." loading popup whenever clicking Save Settings or performing location save/update actions in `WooCommerce > BD Cities`, transitioning smoothly into the Saved/Error confirmation modal.
+
+= 26.12.18.2 =
+* Fix: Fixed Save Settings reliability with locale-independent admin asset loading, empty-payload validation, button loading state, and an `admin-post` fallback handler.
+* Enhancement: Switched all admin save actions, delete/reset confirmations, district rename prompts, and JSON import notices in `WooCommerce > BD Cities` to bundled local SweetAlert2 dialogs (no external CDN).
+* Fix: Fixed vertical label/text overlap and theme border overrides on the WooCommerce Block Checkout searchable District input to match the City/Area field alignment.
+
+= 26.12.18.1 =
+* Feature: Made District / Zone selection searchable and typeable in WooCommerce Block Checkout, Classic Checkout / Cart Shipping Calculator, and the WP Admin Location Manager (`WooCommerce > BD Cities`), matching the searchable City experience.
+* Enhancement: Added keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`) to Block Checkout District & City dropdowns and the WP Admin District combobox.
+
+= 26.12.18 =
+* Enhancement: Redesigned the Shipping Zone Guide & About Royal Technologies admin page (`WooCommerce > BD Cities`) with a branded developer hero card, interactive contact tiles, HPOS/Blocks status badges, quick GitHub update check button, and aligned emerald action buttons.
 
 = 26.12.01 =
 * Feature: Initial unified release merging Bangladesh District/City dropdowns with 3-Level Shipping Zones into a single Bangladesh-only plugin.

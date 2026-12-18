@@ -488,10 +488,15 @@ class BD_Cities_Checkout {
 		);
 
 		$deps = array( 'jquery', 'woocommerce' );
-		if ( 'yes' === $settings['enable_select2'] && wp_script_is( 'selectWoo', 'registered' ) ) {
-			$deps[] = 'selectWoo';
-		} elseif ( 'yes' === $settings['enable_select2'] && wp_script_is( 'select2', 'registered' ) ) {
-			$deps[] = 'select2';
+		if ( 'yes' === $settings['enable_select2'] ) {
+			if ( wp_style_is( 'select2', 'registered' ) ) {
+				wp_enqueue_style( 'select2' );
+			}
+			if ( wp_script_is( 'selectWoo', 'registered' ) ) {
+				$deps[] = 'selectWoo';
+			} elseif ( wp_script_is( 'select2', 'registered' ) ) {
+				$deps[] = 'select2';
+			}
 		}
 
 		wp_enqueue_script(
@@ -502,12 +507,19 @@ class BD_Cities_Checkout {
 			true
 		);
 
-		$three_level_city_map = array();
+		$three_level_city_map     = array();
+		$three_level_district_map = array();
 		if ( 'three_level' === $settings['mode'] ) {
 			$three_level = $this->data->get_three_level_states_data();
 			foreach ( $three_level['meta'] as $code => $info ) {
-				$three_level_city_map[ $code ] = '' !== $info['city'] ? $info['city'] : $info['district_name'];
+				$three_level_district_map[ $code ] = $info['district_code'];
+				$three_level_city_map[ $code ]     = ! empty( $info['is_expanded'] ) ? $info['city'] : '';
 			}
+		}
+
+		$cities_for_js = array();
+		if ( 'districts_only' !== $settings['preset'] && ! ( 'three_level' === $settings['mode'] && 'hide_city' === $settings['three_level_city_behavior'] ) ) {
+			$cities_for_js = $this->data->get_all_active_cities();
 		}
 
 		wp_localize_script(
@@ -516,18 +528,21 @@ class BD_Cities_Checkout {
 			array(
 				'mode'                      => $settings['mode'],
 				'preset'                    => $settings['preset'],
-				'cities'                    => $this->is_city_dropdown_enabled() ? $this->data->get_all_active_cities() : array(),
+				'cities'                    => $cities_for_js,
 				'threeLevelCities'          => $three_level_city_map,
+				'threeLevelDistricts'       => $three_level_district_map,
 				'threeLevelCityBehavior'    => $settings['three_level_city_behavior'],
 				'enableSelect2'             => ( 'yes' === $settings['enable_select2'] ),
 				'countryBehavior'           => $settings['country_behavior'],
 				'postcodeBehavior'          => $settings['postcode_behavior'],
 				'i18n'                      => array(
-					'selectCity'   => __( 'Select City / Area...', 'bd-cities-for-woocommerce' ),
-					'selectStateFirst' => __( 'Select District first...', 'bd-cities-for-woocommerce' ),
+					'selectCity'        => __( 'Select City / Area...', 'bd-cities-for-woocommerce' ),
+					'selectStateFirst'  => __( 'Select District first...', 'bd-cities-for-woocommerce' ),
 					'searchPlaceholder' => __( 'Search or select city / area...', 'bd-cities-for-woocommerce' ),
-					'noMatches'    => __( 'No matching city or area found.', 'bd-cities-for-woocommerce' ),
-					'customEntry'  => __( 'Type custom area...', 'bd-cities-for-woocommerce' ),
+					'noMatches'         => __( 'No matching city or area found.', 'bd-cities-for-woocommerce' ),
+					'customEntry'       => __( 'Type custom area...', 'bd-cities-for-woocommerce' ),
+					'searchDistrict'    => __( 'Search or select district...', 'bd-cities-for-woocommerce' ),
+					'noDistrictMatches' => __( 'No matching district found.', 'bd-cities-for-woocommerce' ),
 				),
 			)
 		);

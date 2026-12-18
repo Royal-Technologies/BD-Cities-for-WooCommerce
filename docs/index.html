@@ -263,7 +263,7 @@
 				<img src="../assets/images/icon-128x128.png" alt="BD Cities Logo" class="logo" />
 				<h2>BD Cities for WooCommerce</h2>
 			</div>
-			<span class="version-tag">v26.12.01</span>
+			<span class="version-tag">v26.12.18.4</span>
 			<div class="search-box">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
 				<input type="search" id="doc-search" placeholder="Search documentation..." />
@@ -308,7 +308,7 @@
 			<div class="breadcrumb">Documentation / <strong id="active-crumb">Overview &amp; Features</strong></div>
 			<div class="meta-pills">
 				<span class="pill free">100% Free Plugin</span>
-				<span class="pill version">v26.12.01</span>
+				<span class="pill version">v26.12.18.4</span>
 				<span class="pill">WooCommerce 6.0 – 11.3+</span>
 			</div>
 		</div>
@@ -322,7 +322,7 @@
 				<div class="feature-grid">
 					<div class="feature-card">
 						<strong>Custom City &amp; District Manager</strong>
-						<p>Add single or bulk cities to any district, inline rename built-in areas, hide unused zones, or create custom sub-districts right from WP Admin.</p>
+						<p>Add single or bulk cities to any district, inline rename built-in areas, hide unused zones, or create custom sub-districts right from WP Admin with bundled local SweetAlert2 confirmations.</p>
 					</div>
 					<div class="feature-card">
 						<strong>2-Level &amp; 3-Level Shipping Modes</strong>
@@ -357,10 +357,11 @@
 				<h1>Managing Custom Cities &amp; Districts</h1>
 				<p>Open <strong>WooCommerce → BD Cities → Cities &amp; Districts</strong> to customize every Bangladesh location without writing code:</p>
 				<ul>
-					<li><strong>Add Single City:</strong> Pick a district (e.g., <em>Dhaka City</em>, <em>Gazipur</em>, <em>Kushtia</em>), type the area name, and click <strong>Add City</strong>.</li>
+					<li><strong>Add Single City:</strong> Pick or type to search a district (e.g., <em>Dhaka City</em>, <em>Gazipur</em>, <em>Kushtia</em>) in the searchable District / Zone combobox, type the area name, and click <strong>Add City</strong>.</li>
 					<li><strong>Bulk Add Cities:</strong> Expand <em>Bulk Add Multiple Cities</em> and paste comma-separated or one-per-line areas. Duplicates are automatically skipped and hidden built-in cities are restored.</li>
 					<li><strong>Rename &amp; Hide Built-in Areas:</strong> Click <strong>Rename</strong> to edit any city inline (in English or Bengali) or <strong>Hide</strong> to remove it from checkout without deleting anything permanently.</li>
 					<li><strong>Custom Districts / Sub-Zones:</strong> Click <strong>Create District</strong> to add a custom shipping zone (e.g., <em>Dhaka Sub-Area</em>) and populate it with areas.</li>
+					<li><strong>Instant SweetAlert2 Feedback:</strong> All settings saves, location updates, confirmations, prompts, and JSON import notices use bundled local SweetAlert2 dialogs (no external CDN).</li>
 				</ul>
 			</section>
 
@@ -402,7 +403,7 @@
 				<p>Native WooCommerce Shipping Zones filter by Country and State, not by City. <strong>3-Level Mode</strong> outputs <code>City, District</code> entries directly inside WooCommerce States so you can assign exact rates to individual areas (e.g., <em>Mirpur</em> vs <em>Savar</em> vs <em>Kushtia Sadar</em>).</p>
 				<ul>
 					<li><strong>Selective District Expansion:</strong> Choose only specific districts (such as <em>Dhaka City</em> and <em>Dhaka Outside</em>) to expand into areas while keeping all other districts compact.</li>
-					<li><strong>Automatic City Sync:</strong> Automatically fills or saves the extracted City name onto the WooCommerce order so courier plugins and invoices continue working seamlessly.</li>
+					<li><strong>Automatic City Sync &amp; Suggestions:</strong> Automatically fills or saves the extracted City name for expanded areas (e.g., <em>Mirpur, Dhaka City</em>) while keeping <code>City / Area</code> searchable and selectable for non-expanded districts so courier plugins and invoices continue working seamlessly.</li>
 				</ul>
 			</section>
 
@@ -412,7 +413,7 @@
 				<ul>
 					<li><strong>Country Field Behavior:</strong> Pre-select Bangladesh (<code>BD</code>) automatically or lock/hide the Country field for Bangladesh-only stores.</li>
 					<li><strong>Postcode / ZIP Behavior:</strong> Make Postcode optional or hide it completely for Bangladesh customers.</li>
-					<li><strong>WooCommerce Block Checkout:</strong> Attaches a React-compatible searchable area combobox to the Checkout Block city input, synchronizing selections cleanly with the Store API.</li>
+					<li><strong>WooCommerce Block Checkout:</strong> Attaches React-compatible searchable comboboxes to both the Bangladesh District (State) selector and the City/Area input (with keyboard arrow/Enter/Escape navigation), synchronizing selections cleanly with the Store API across 2-Level and 3-Level modes.</li>
 					<li><strong>HPOS &amp; Admin Order Edit:</strong> Compatible with High-Performance Order Storage and adds city autocomplete datalists to Admin Order Edit screens.</li>
 				</ul>
 			</section>

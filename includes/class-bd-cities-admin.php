@@ -28,6 +28,13 @@ class BD_Cities_Admin {
 	private $data;
 
 	/**
+	 * Submenu page hook suffix.
+	 *
+	 * @var string
+	 */
+	private $page_hook = '';
+
+	/**
 	 * Get singleton instance.
 	 *
 	 * @return BD_Cities_Admin
@@ -62,16 +69,17 @@ class BD_Cities_Admin {
 		add_action( 'wp_ajax_bd_cities_save_settings', array( $this, 'ajax_save_settings' ) );
 		add_action( 'wp_ajax_bd_cities_reset_custom', array( $this, 'ajax_reset_custom' ) );
 
-		// Admin Post actions for file export/import.
+		// Admin Post actions for file export/import & non-AJAX settings fallback.
 		add_action( 'admin_post_bd_cities_export_json', array( $this, 'handle_export_json' ) );
 		add_action( 'admin_post_bd_cities_import_json', array( $this, 'handle_import_json' ) );
+		add_action( 'admin_post_bd_cities_save_settings_post', array( $this, 'handle_save_settings_post' ) );
 	}
 
 	/**
 	 * Add WooCommerce submenu page.
 	 */
 	public function register_admin_menu() {
-		add_submenu_page(
+		$this->page_hook = (string) add_submenu_page(
 			'woocommerce',
 			__( 'BD Cities for WooCommerce', 'bd-cities-for-woocommerce' ),
 			__( 'BD Cities', 'bd-cities-for-woocommerce' ),
@@ -100,26 +108,65 @@ class BD_Cities_Admin {
 	}
 
 	/**
+	 * Map a redirect notice code to its notification payload.
+	 *
+	 * @param string $notice_code Notice query parameter key.
+	 * @return array|null
+	 */
+	private function get_notice_payload( $notice_code ) {
+		$notice_messages = array(
+			'import_success'      => array( 'type' => 'success', 'message' => __( 'Backup JSON imported successfully.', 'bd-cities-for-woocommerce' ) ),
+			'import_missing'      => array( 'type' => 'error', 'message' => __( 'Please choose a valid JSON file to import.', 'bd-cities-for-woocommerce' ) ),
+			'import_invalid_type' => array( 'type' => 'error', 'message' => __( 'Only .json backup files are allowed.', 'bd-cities-for-woocommerce' ) ),
+			'import_invalid'      => array( 'type' => 'error', 'message' => __( 'The uploaded file is not a valid BD Cities backup JSON.', 'bd-cities-for-woocommerce' ) ),
+			'settings_saved'      => array( 'type' => 'success', 'message' => __( 'Settings saved successfully.', 'bd-cities-for-woocommerce' ) ),
+			'settings_error'      => array( 'type' => 'error', 'message' => __( 'No settings data was received. Please reload the page and try again.', 'bd-cities-for-woocommerce' ) ),
+		);
+
+		return isset( $notice_messages[ $notice_code ] ) ? $notice_messages[ $notice_code ] : null;
+	}
+
+	/**
 	 * Enqueue admin CSS and JS on plugin page only.
 	 *
 	 * @param string $hook_suffix Current admin hook suffix.
 	 */
 	public function enqueue_admin_assets( $hook_suffix ) {
-		if ( 'woocommerce_page_bd-cities-for-woocommerce' !== $hook_suffix ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$current_page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( 'bd-cities-for-woocommerce' !== $current_page && $hook_suffix !== $this->page_hook && 'woocommerce_page_bd-cities-for-woocommerce' !== $hook_suffix ) {
 			return;
 		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$notice_code = isset( $_GET['bd_notice'] ) ? sanitize_key( wp_unslash( $_GET['bd_notice'] ) ) : '';
+
+		wp_enqueue_style(
+			'bd-cities-sweetalert2',
+			BD_CITIES_URL . 'assets/lib/sweetalert2/sweetalert2.min.css',
+			array(),
+			'11.22.2'
+		);
 
 		wp_enqueue_style(
 			'bd-cities-admin',
 			BD_CITIES_URL . 'assets/css/admin.css',
-			array(),
+			array( 'bd-cities-sweetalert2' ),
 			BD_CITIES_VERSION
+		);
+
+		wp_enqueue_script(
+			'bd-cities-sweetalert2',
+			BD_CITIES_URL . 'assets/lib/sweetalert2/sweetalert2.all.min.js',
+			array(),
+			'11.22.2',
+			true
 		);
 
 		wp_enqueue_script(
 			'bd-cities-admin',
 			BD_CITIES_URL . 'assets/js/admin.js',
-			array( 'jquery' ),
+			array( 'jquery', 'bd-cities-sweetalert2' ),
 			BD_CITIES_VERSION,
 			true
 		);
@@ -128,28 +175,44 @@ class BD_Cities_Admin {
 			'bd-cities-admin',
 			'bdCitiesAdmin',
 			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'bd_cities_admin_nonce' ),
-				'i18n'    => array(
-					'saving'            => __( 'Saving...', 'bd-cities-for-woocommerce' ),
-					'loading'           => __( 'Loading...', 'bd-cities-for-woocommerce' ),
-					'errorGeneric'      => __( 'Something went wrong. Please try again.', 'bd-cities-for-woocommerce' ),
-					'confirmDeleteCity' => __( 'Permanently delete this custom city?', 'bd-cities-for-woocommerce' ),
-					'confirmDeleteDist' => __( 'Delete this custom district and all of its custom cities?', 'bd-cities-for-woocommerce' ),
-					'confirmResetCustom' => __( 'Reset all custom cities, districts, and renames back to default? This cannot be undone.', 'bd-cities-for-woocommerce' ),
-					'confirmResetAll'   => __( 'Reset ALL settings and customizations back to factory defaults?', 'bd-cities-for-woocommerce' ),
-					'enterNewName'      => __( 'Enter new name:', 'bd-cities-for-woocommerce' ),
-					'noCitiesMatch'     => __( 'No cities match your search or filter.', 'bd-cities-for-woocommerce' ),
-					'builtinBadge'      => __( 'Built-in', 'bd-cities-for-woocommerce' ),
-					'customBadge'       => __( 'Custom', 'bd-cities-for-woocommerce' ),
-					'renamedBadge'      => __( 'Renamed', 'bd-cities-for-woocommerce' ),
-					'hiddenBadge'       => __( 'Hidden', 'bd-cities-for-woocommerce' ),
-					'renameBtn'         => __( 'Rename', 'bd-cities-for-woocommerce' ),
-					'hideBtn'           => __( 'Hide', 'bd-cities-for-woocommerce' ),
-					'restoreBtn'        => __( 'Restore', 'bd-cities-for-woocommerce' ),
-					'deleteBtn'         => __( 'Delete', 'bd-cities-for-woocommerce' ),
-					'saveBtn'           => __( 'Save', 'bd-cities-for-woocommerce' ),
-					'cancelBtn'         => __( 'Cancel', 'bd-cities-for-woocommerce' ),
+				'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+				'nonce'         => wp_create_nonce( 'bd_cities_admin_nonce' ),
+				'initialNotice' => $this->get_notice_payload( $notice_code ),
+				'i18n'          => array(
+					'saving'              => __( 'Saving...', 'bd-cities-for-woocommerce' ),
+					'savingText'          => __( 'Please wait while your changes are being saved.', 'bd-cities-for-woocommerce' ),
+					'loading'             => __( 'Loading...', 'bd-cities-for-woocommerce' ),
+					'savedTitle'          => __( 'Saved!', 'bd-cities-for-woocommerce' ),
+					'successTitle'        => __( 'Success', 'bd-cities-for-woocommerce' ),
+					'errorTitle'          => __( 'Error', 'bd-cities-for-woocommerce' ),
+					'confirmTitle'        => __( 'Are you sure?', 'bd-cities-for-woocommerce' ),
+					'renameDistrictTitle' => __( 'Rename District', 'bd-cities-for-woocommerce' ),
+					'okBtn'               => __( 'OK', 'bd-cities-for-woocommerce' ),
+					'confirmDeleteBtn'    => __( 'Yes, Delete', 'bd-cities-for-woocommerce' ),
+					'confirmResetBtn'     => __( 'Yes, Reset', 'bd-cities-for-woocommerce' ),
+					'saveSettingsBtn'     => __( 'Save Settings', 'bd-cities-for-woocommerce' ),
+					'nameRequired'        => __( 'Please enter a valid name.', 'bd-cities-for-woocommerce' ),
+					'citiesAndAreas'      => __( 'Cities & Areas', 'bd-cities-for-woocommerce' ),
+					'modeTwoLevel'        => __( '2-Level', 'bd-cities-for-woocommerce' ),
+					'modeThreeLevel'      => __( '3-Level', 'bd-cities-for-woocommerce' ),
+					'errorGeneric'        => __( 'Something went wrong. Please try again.', 'bd-cities-for-woocommerce' ),
+					'confirmDeleteCity'   => __( 'Permanently delete this custom city?', 'bd-cities-for-woocommerce' ),
+					'confirmDeleteDist'   => __( 'Delete this custom district and all of its custom cities?', 'bd-cities-for-woocommerce' ),
+					'confirmResetCustom'  => __( 'Reset all custom cities, districts, and renames back to default? This cannot be undone.', 'bd-cities-for-woocommerce' ),
+					'confirmResetAll'     => __( 'Reset ALL settings and customizations back to factory defaults?', 'bd-cities-for-woocommerce' ),
+					'enterNewName'        => __( 'Enter new name:', 'bd-cities-for-woocommerce' ),
+					'noCitiesMatch'       => __( 'No cities match your search or filter.', 'bd-cities-for-woocommerce' ),
+					'noDistrictMatch'     => __( 'No matching district found.', 'bd-cities-for-woocommerce' ),
+					'builtinBadge'        => __( 'Built-in', 'bd-cities-for-woocommerce' ),
+					'customBadge'         => __( 'Custom', 'bd-cities-for-woocommerce' ),
+					'renamedBadge'        => __( 'Renamed', 'bd-cities-for-woocommerce' ),
+					'hiddenBadge'         => __( 'Hidden', 'bd-cities-for-woocommerce' ),
+					'renameBtn'           => __( 'Rename', 'bd-cities-for-woocommerce' ),
+					'hideBtn'             => __( 'Hide', 'bd-cities-for-woocommerce' ),
+					'restoreBtn'          => __( 'Restore', 'bd-cities-for-woocommerce' ),
+					'deleteBtn'           => __( 'Delete', 'bd-cities-for-woocommerce' ),
+					'saveBtn'             => __( 'Save', 'bd-cities-for-woocommerce' ),
+					'cancelBtn'           => __( 'Cancel', 'bd-cities-for-woocommerce' ),
 				),
 			)
 		);
@@ -419,16 +482,47 @@ class BD_Cities_Admin {
 		$this->verify_ajax_access();
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$raw_settings = isset( $_POST['settings'] ) && is_array( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : array();
+		if ( ! isset( $_POST['settings'] ) || ! is_array( $_POST['settings'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'No settings data was received. Please reload the page and try again.', 'bd-cities-for-woocommerce' ) ) );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$raw_settings = wp_unslash( $_POST['settings'] );
 		$saved        = $this->data->save_settings( $raw_settings );
 
 		wp_send_json_success(
 			array(
-				'message'  => __( 'Settings saved successfully.', 'bd-cities-for-woocommerce' ),
-				'settings' => $saved,
-				'stats'    => $this->data->get_stats(),
+				'message'          => __( 'Settings saved successfully.', 'bd-cities-for-woocommerce' ),
+				'settings'         => $saved,
+				'stats'            => $this->data->get_stats(),
+				'active_districts' => $this->data->get_districts( false ),
 			)
 		);
+	}
+
+	/**
+	 * Handle non-AJAX POST fallback for saving plugin settings.
+	 */
+	public function handle_save_settings_post() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'bd-cities-for-woocommerce' ) );
+		}
+
+		check_admin_referer( 'bd_cities_save_settings_post', 'bd_cities_settings_nonce' );
+
+		$redirect_base = admin_url( 'admin.php?page=bd-cities-for-woocommerce&tab=settings' );
+
+		if ( ! isset( $_POST['settings'] ) || ! is_array( $_POST['settings'] ) ) {
+			wp_safe_redirect( add_query_arg( 'bd_notice', 'settings_error', $redirect_base ) );
+			exit;
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$raw_settings = wp_unslash( $_POST['settings'] );
+		$this->data->save_settings( $raw_settings );
+
+		wp_safe_redirect( add_query_arg( 'bd_notice', 'settings_saved', $redirect_base ) );
+		exit;
 	}
 
 	/**
@@ -572,17 +666,11 @@ class BD_Cities_Admin {
 			</div>
 
 			<?php if ( '' !== $notice_code ) : ?>
-				<?php
-				$notice_messages = array(
-					'import_success'      => array( 'success', __( 'Backup JSON imported successfully.', 'bd-cities-for-woocommerce' ) ),
-					'import_missing'      => array( 'error', __( 'Please choose a valid JSON file to import.', 'bd-cities-for-woocommerce' ) ),
-					'import_invalid_type' => array( 'error', __( 'Only .json backup files are allowed.', 'bd-cities-for-woocommerce' ) ),
-					'import_invalid'      => array( 'error', __( 'The uploaded file is not a valid BD Cities backup JSON.', 'bd-cities-for-woocommerce' ) ),
-				);
-				if ( isset( $notice_messages[ $notice_code ] ) ) :
-					list( $n_type, $n_msg ) = $notice_messages[ $notice_code ];
-					?>
-					<div class="notice notice-<?php echo esc_attr( $n_type ); ?> is-dismissible"><p><?php echo esc_html( $n_msg ); ?></p></div>
+				<?php $notice_payload = $this->get_notice_payload( $notice_code ); ?>
+				<?php if ( null !== $notice_payload ) : ?>
+					<noscript>
+						<div class="notice notice-<?php echo esc_attr( $notice_payload['type'] ); ?> is-dismissible"><p><?php echo esc_html( $notice_payload['message'] ); ?></p></div>
+					</noscript>
 				<?php endif; ?>
 			<?php endif; ?>
 
@@ -611,21 +699,58 @@ class BD_Cities_Admin {
 								<h2><?php esc_html_e( 'Add Custom City / Area', 'bd-cities-for-woocommerce' ); ?></h2>
 							</div>
 							<div class="bd-form-group">
-								<label for="bd-district-select"><?php esc_html_e( 'Select District / Zone', 'bd-cities-for-woocommerce' ); ?></label>
-								<select id="bd-district-select" class="bd-input">
-									<?php foreach ( $admin_dist as $d_row ) : ?>
-										<?php
-										$c_count = isset( $all_cities[ $d_row['code'] ] ) ? count( $all_cities[ $d_row['code'] ] ) : 0;
-										$label   = $d_row['name'] . ' (' . $c_count . ')';
-										if ( ! empty( $d_row['hidden'] ) ) {
-											$label .= ' [' . __( 'Hidden', 'bd-cities-for-woocommerce' ) . ']';
-										}
-										?>
-										<option value="<?php echo esc_attr( $d_row['code'] ); ?>" <?php selected( $default_dist, $d_row['code'] ); ?>>
-											<?php echo esc_html( $label ); ?>
-										</option>
-									<?php endforeach; ?>
-								</select>
+								<label for="bd-district-combobox-input"><?php esc_html_e( 'Select District / Zone', 'bd-cities-for-woocommerce' ); ?></label>
+								<?php
+								$district_options   = array();
+								$default_dist_label = '';
+								foreach ( $admin_dist as $d_row ) {
+									$c_count = isset( $all_cities[ $d_row['code'] ] ) ? count( $all_cities[ $d_row['code'] ] ) : 0;
+									$label   = $d_row['name'] . ' (' . $c_count . ')';
+									if ( ! empty( $d_row['hidden'] ) ) {
+										$label .= ' [' . __( 'Hidden', 'bd-cities-for-woocommerce' ) . ']';
+									}
+									$district_options[] = array(
+										'code'  => $d_row['code'],
+										'label' => $label,
+									);
+									if ( (string) $default_dist === (string) $d_row['code'] ) {
+										$default_dist_label = $label;
+									}
+								}
+								if ( '' === $default_dist_label && ! empty( $district_options ) ) {
+									$default_dist_label = $district_options[0]['label'];
+								}
+								?>
+								<div class="bd-combobox" id="bd-district-combobox">
+									<input
+										type="text"
+										id="bd-district-combobox-input"
+										class="bd-input bd-combobox-input"
+										value="<?php echo esc_attr( $default_dist_label ); ?>"
+										placeholder="<?php esc_attr_e( 'Type to search district / zone...', 'bd-cities-for-woocommerce' ); ?>"
+										autocomplete="off"
+										role="combobox"
+										aria-autocomplete="list"
+										aria-expanded="false"
+										aria-controls="bd-district-combobox-list"
+									/>
+									<button
+										type="button"
+										class="bd-combobox-toggle"
+										aria-label="<?php esc_attr_e( 'Toggle district list', 'bd-cities-for-woocommerce' ); ?>"
+										tabindex="-1"
+									>
+										<span class="dashicons dashicons-arrow-down-alt2"></span>
+									</button>
+									<ul id="bd-district-combobox-list" class="bd-combobox-dropdown" role="listbox" style="display:none;"></ul>
+									<select id="bd-district-select" class="bd-combobox-native" tabindex="-1" aria-hidden="true">
+										<?php foreach ( $district_options as $d_opt ) : ?>
+											<option value="<?php echo esc_attr( $d_opt['code'] ); ?>" <?php selected( $default_dist, $d_opt['code'] ); ?>>
+												<?php echo esc_html( $d_opt['label'] ); ?>
+											</option>
+										<?php endforeach; ?>
+									</select>
+								</div>
 							</div>
 
 							<form id="bd-add-city-form" class="bd-inline-form">
@@ -767,7 +892,9 @@ class BD_Cities_Admin {
 					</div>
 
 				<?php elseif ( 'settings' === $active_tab ) : ?>
-					<form id="bd-settings-form" class="bd-settings-form">
+					<form id="bd-settings-form" class="bd-settings-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="bd_cities_save_settings_post" />
+						<?php wp_nonce_field( 'bd_cities_save_settings_post', 'bd_cities_settings_nonce' ); ?>
 						<div class="bd-card">
 							<h2><?php esc_html_e( '1. Location Mode (2-Level vs 3-Level Shipping Zones)', 'bd-cities-for-woocommerce' ); ?></h2>
 							<div class="bd-mode-cards">
@@ -915,7 +1042,7 @@ class BD_Cities_Admin {
 								</tr>
 							</table>
 							<p class="submit">
-								<button type="submit" class="button button-primary button-large"><?php esc_html_e( 'Save Settings', 'bd-cities-for-woocommerce' ); ?></button>
+								<button type="submit" id="bd-save-settings-btn" class="button button-primary button-large"><?php esc_html_e( 'Save Settings', 'bd-cities-for-woocommerce' ); ?></button>
 							</p>
 						</div>
 					</form>
@@ -958,42 +1085,158 @@ class BD_Cities_Admin {
 					</div>
 
 				<?php else : ?>
-					<div class="bd-grid-2">
-						<div class="bd-card">
-							<h2><?php esc_html_e( 'How to Configure WooCommerce Shipping Zones', 'bd-cities-for-woocommerce' ); ?></h2>
-							<ol class="bd-guide-list">
+					<div class="bd-grid-2 bd-guide-grid">
+						<div class="bd-card bd-guide-card">
+							<div class="bd-guide-card-header">
+								<span class="bd-guide-header-icon" aria-hidden="true">
+									<span class="dashicons dashicons-location-alt"></span>
+								</span>
+								<div>
+									<h2><?php esc_html_e( 'How to Configure WooCommerce Shipping Zones', 'bd-cities-for-woocommerce' ); ?></h2>
+									<p class="bd-guide-subtitle"><?php esc_html_e( 'Follow these quick steps to set up Inside/Outside Dhaka or per-area delivery rates.', 'bd-cities-for-woocommerce' ); ?></p>
+								</div>
+							</div>
+							<ol class="bd-guide-steps">
 								<li>
-									<strong><?php esc_html_e( 'Standard Inside Dhaka vs Outside Dhaka (2-Level Mode):', 'bd-cities-for-woocommerce' ); ?></strong>
-									<?php esc_html_e( 'Keep the default "65 Zones: Dhaka City + Dhaka Outside" preset active. Go to WooCommerce → Settings → Shipping → Add shipping zone, select "Dhaka City, Bangladesh" for Zone 1, and select "Dhaka Outside, Bangladesh" or all remaining districts for Zone 2.', 'bd-cities-for-woocommerce' ); ?>
+									<span class="bd-step-num" aria-hidden="true">1</span>
+									<div class="bd-step-body">
+										<strong><?php esc_html_e( 'Standard Inside Dhaka vs Outside Dhaka (2-Level Mode)', 'bd-cities-for-woocommerce' ); ?></strong>
+										<p><?php esc_html_e( 'Keep the default "65 Zones: Dhaka City + Dhaka Outside" preset active. Go to WooCommerce → Settings → Shipping → Add shipping zone, select "Dhaka City, Bangladesh" for Zone 1, and select "Dhaka Outside, Bangladesh" or all remaining districts for Zone 2.', 'bd-cities-for-woocommerce' ); ?></p>
+									</div>
 								</li>
 								<li>
-									<strong><?php esc_html_e( 'Per-Area / Upazila Shipping Charges (3-Level Mode):', 'bd-cities-for-woocommerce' ); ?></strong>
-									<?php esc_html_e( 'Switch Mode to "3-Level Mode" under Mode & Checkout Settings and pick which districts should expand into areas (e.g. Dhaka City, Dhaka Outside). Then open WooCommerce Shipping Zones and target exact areas like "Mirpur, Dhaka City" or "Savar, Dhaka Outside".', 'bd-cities-for-woocommerce' ); ?>
+									<span class="bd-step-num" aria-hidden="true">2</span>
+									<div class="bd-step-body">
+										<strong><?php esc_html_e( 'Per-Area / Upazila Shipping Charges (3-Level Mode)', 'bd-cities-for-woocommerce' ); ?></strong>
+										<p><?php esc_html_e( 'Switch Mode to "3-Level Mode" under Mode & Checkout Settings and pick which districts should expand into areas (e.g. Dhaka City, Dhaka Outside). Then open WooCommerce Shipping Zones and target exact areas like "Mirpur, Dhaka City" or "Savar, Dhaka Outside".', 'bd-cities-for-woocommerce' ); ?></p>
+									</div>
 								</li>
 								<li>
-									<strong><?php esc_html_e( 'Adding Your Own Cities:', 'bd-cities-for-woocommerce' ); ?></strong>
-									<?php esc_html_e( 'Open the "Cities & Districts" tab, pick any district, and add new areas individually or in bulk. Customizations are stored safely in the database and persist through GitHub plugin updates.', 'bd-cities-for-woocommerce' ); ?>
+									<span class="bd-step-num" aria-hidden="true">3</span>
+									<div class="bd-step-body">
+										<strong><?php esc_html_e( 'Adding Your Own Cities', 'bd-cities-for-woocommerce' ); ?></strong>
+										<p><?php esc_html_e( 'Open the "Cities & Districts" tab, pick any district, and add new areas individually or in bulk. Customizations are stored safely in the database and persist through GitHub plugin updates.', 'bd-cities-for-woocommerce' ); ?></p>
+									</div>
 								</li>
 							</ol>
+							<div class="bd-guide-card-footer">
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=shipping' ) ); ?>" class="bd-cta-secondary">
+									<span class="dashicons dashicons-admin-settings" aria-hidden="true"></span>
+									<span><?php esc_html_e( 'Open WooCommerce Shipping Zones', 'bd-cities-for-woocommerce' ); ?></span>
+								</a>
+							</div>
 						</div>
 
-						<div class="bd-card">
-							<h2><?php esc_html_e( 'About & GitHub Auto-Updates', 'bd-cities-for-woocommerce' ); ?></h2>
-							<ul class="bd-info-list">
-								<li><strong><?php esc_html_e( 'Version:', 'bd-cities-for-woocommerce' ); ?></strong> <?php echo esc_html( BD_CITIES_VERSION ); ?></li>
-								<li><strong><?php esc_html_e( 'Developer:', 'bd-cities-for-woocommerce' ); ?></strong> Royal Technologies</li>
-								<li><strong><?php esc_html_e( 'Address:', 'bd-cities-for-woocommerce' ); ?></strong> D - 408, Housing Estate, Kushtia -7000</li>
-								<li><strong><?php esc_html_e( 'Email:', 'bd-cities-for-woocommerce' ); ?></strong> <a href="mailto:info@royaltechbd.com">info@royaltechbd.com</a></li>
-								<li><strong><?php esc_html_e( 'Website:', 'bd-cities-for-woocommerce' ); ?></strong> <a href="https://www.royaltechbd.com" target="_blank" rel="noopener noreferrer">https://www.royaltechbd.com</a></li>
-								<li><strong><?php esc_html_e( 'Phone:', 'bd-cities-for-woocommerce' ); ?></strong> <a href="tel:01552333272">01552333272</a></li>
-								<li><strong><?php esc_html_e( 'GitHub Repository:', 'bd-cities-for-woocommerce' ); ?></strong> <a href="https://github.com/Royal-Technologies/BD-Cities-for-WooCommerce" target="_blank" rel="noopener noreferrer">Royal-Technologies/BD-Cities-for-WooCommerce</a></li>
-								<li><strong><?php esc_html_e( 'WooCommerce HPOS & Blocks:', 'bd-cities-for-woocommerce' ); ?></strong> <?php esc_html_e( 'Supported', 'bd-cities-for-woocommerce' ); ?></li>
-							</ul>
-							<p style="margin-top:16px;">
-								<a href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener noreferrer" class="button button-primary">
-									<span class="dashicons dashicons-external"></span> <?php esc_html_e( 'Open Interactive Documentation', 'bd-cities-for-woocommerce' ); ?>
-								</a>
-							</p>
+						<div class="bd-card bd-about-card">
+							<div class="bd-about-hero">
+								<div class="bd-about-hero-top">
+									<img src="<?php echo esc_url( $icon_url ); ?>" alt="<?php esc_attr_e( 'Royal Technologies', 'bd-cities-for-woocommerce' ); ?>" class="bd-about-logo" />
+									<div class="bd-about-hero-text">
+										<span class="bd-about-eyebrow"><?php esc_html_e( 'Developed By', 'bd-cities-for-woocommerce' ); ?></span>
+										<h2><?php esc_html_e( 'Royal Technologies', 'bd-cities-for-woocommerce' ); ?></h2>
+										<p class="bd-about-tagline"><?php esc_html_e( 'About & GitHub Auto-Updates', 'bd-cities-for-woocommerce' ); ?></p>
+									</div>
+								</div>
+								<div class="bd-about-badges">
+									<span class="bd-about-pill">v<?php echo esc_html( BD_CITIES_VERSION ); ?></span>
+									<span class="bd-about-pill bd-about-pill-verified">
+										<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
+										<span><?php esc_html_e( 'HPOS & Blocks Supported', 'bd-cities-for-woocommerce' ); ?></span>
+									</span>
+								</div>
+							</div>
+
+							<div class="bd-about-body">
+								<div class="bd-about-meta-strip">
+									<div class="bd-meta-box">
+										<span class="bd-meta-icon" aria-hidden="true">
+											<span class="dashicons dashicons-tag"></span>
+										</span>
+										<div class="bd-meta-text">
+											<span class="bd-meta-label"><?php esc_html_e( 'Plugin Version', 'bd-cities-for-woocommerce' ); ?></span>
+											<strong class="bd-meta-value">v<?php echo esc_html( BD_CITIES_VERSION ); ?></strong>
+										</div>
+									</div>
+									<div class="bd-meta-box bd-meta-box-status">
+										<span class="bd-meta-icon" aria-hidden="true">
+											<span class="dashicons dashicons-yes-alt"></span>
+										</span>
+										<div class="bd-meta-text">
+											<span class="bd-meta-label"><?php esc_html_e( 'WooCommerce HPOS & Blocks', 'bd-cities-for-woocommerce' ); ?></span>
+											<strong class="bd-meta-value bd-meta-supported"><?php esc_html_e( 'Supported', 'bd-cities-for-woocommerce' ); ?></strong>
+										</div>
+									</div>
+								</div>
+
+								<div class="bd-contact-grid">
+									<div class="bd-contact-tile bd-contact-tile-wide">
+										<span class="bd-contact-icon" aria-hidden="true">
+											<span class="dashicons dashicons-location"></span>
+										</span>
+										<span class="bd-contact-text">
+											<span class="bd-contact-label"><?php esc_html_e( 'Address', 'bd-cities-for-woocommerce' ); ?></span>
+											<span class="bd-contact-val">D - 408, Housing Estate, Kushtia -7000</span>
+										</span>
+									</div>
+
+									<a href="mailto:info@royaltechbd.com" class="bd-contact-tile">
+										<span class="bd-contact-icon" aria-hidden="true">
+											<span class="dashicons dashicons-email-alt"></span>
+										</span>
+										<span class="bd-contact-text">
+											<span class="bd-contact-label"><?php esc_html_e( 'Email', 'bd-cities-for-woocommerce' ); ?></span>
+											<span class="bd-contact-val">info@royaltechbd.com</span>
+										</span>
+									</a>
+
+									<a href="tel:01552333272" class="bd-contact-tile">
+										<span class="bd-contact-icon" aria-hidden="true">
+											<span class="dashicons dashicons-phone"></span>
+										</span>
+										<span class="bd-contact-text">
+											<span class="bd-contact-label"><?php esc_html_e( 'Phone', 'bd-cities-for-woocommerce' ); ?></span>
+											<span class="bd-contact-val">01552333272</span>
+										</span>
+									</a>
+
+									<a href="https://www.royaltechbd.com" target="_blank" rel="noopener noreferrer" class="bd-contact-tile">
+										<span class="bd-contact-icon" aria-hidden="true">
+											<span class="dashicons dashicons-admin-site-alt3"></span>
+										</span>
+										<span class="bd-contact-text">
+											<span class="bd-contact-label"><?php esc_html_e( 'Website', 'bd-cities-for-woocommerce' ); ?></span>
+											<span class="bd-contact-val">www.royaltechbd.com</span>
+										</span>
+									</a>
+
+									<a href="https://github.com/Royal-Technologies/BD-Cities-for-WooCommerce" target="_blank" rel="noopener noreferrer" class="bd-contact-tile">
+										<span class="bd-contact-icon" aria-hidden="true">
+											<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+												<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+											</svg>
+										</span>
+										<span class="bd-contact-text">
+											<span class="bd-contact-label"><?php esc_html_e( 'GitHub Repository', 'bd-cities-for-woocommerce' ); ?></span>
+											<span class="bd-contact-val">Royal-Technologies/BD-Cities-for-WooCommerce</span>
+										</span>
+									</a>
+								</div>
+
+								<div class="bd-about-actions">
+									<a href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener noreferrer" class="bd-cta-primary">
+										<span class="dashicons dashicons-book-alt" aria-hidden="true"></span>
+										<span><?php esc_html_e( 'Open Interactive Documentation', 'bd-cities-for-woocommerce' ); ?></span>
+										<span class="dashicons dashicons-external bd-cta-trailing" aria-hidden="true"></span>
+									</a>
+									<?php if ( current_user_can( 'update_plugins' ) ) : ?>
+										<?php $check_update_url = wp_nonce_url( admin_url( 'plugins.php?bd_cities_check_update=1' ), 'bd_cities_check_update' ); ?>
+										<a href="<?php echo esc_url( $check_update_url ); ?>" class="bd-cta-secondary">
+											<span class="dashicons dashicons-update" aria-hidden="true"></span>
+											<span><?php esc_html_e( 'Check for Updates', 'bd-cities-for-woocommerce' ); ?></span>
+										</a>
+									<?php endif; ?>
+								</div>
+							</div>
 						</div>
 					</div>
 				<?php endif; ?>

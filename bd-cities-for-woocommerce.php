@@ -4,7 +4,7 @@
  * Plugin URI: https://github.com/Royal-Technologies/BD-Cities-for-WooCommerce
  * Update URI: https://github.com/Royal-Technologies/BD-Cities-for-WooCommerce
  * Description: Manage Bangladesh districts, searchable checkout cities/thanas, custom user areas, and 3-level WooCommerce shipping zones.
- * Version: 26.12.01
+ * Version: 26.12.18.4
  * Author: Royal Technologies
  * Author URI: https://www.royaltechbd.com
  * Text Domain: bd-cities-for-woocommerce
@@ -33,7 +33,7 @@ if ( ! defined( 'BD_CITIES_VERSION' ) ) {
 	);
 	define(
 		'BD_CITIES_VERSION',
-		! empty( $bd_cities_plugin_data['version'] ) ? $bd_cities_plugin_data['version'] : '26.12.01'
+		! empty( $bd_cities_plugin_data['version'] ) ? $bd_cities_plugin_data['version'] : '26.12.18.4'
 	);
 }
 

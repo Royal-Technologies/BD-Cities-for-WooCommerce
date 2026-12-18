@@ -974,7 +974,7 @@ class BD_Cities_Data {
 	public function export_payload() {
 		return array(
 			'plugin'      => 'bd-cities-for-woocommerce',
-			'version'     => defined( 'BD_CITIES_VERSION' ) ? BD_CITIES_VERSION : '26.12.01',
+			'version'     => defined( 'BD_CITIES_VERSION' ) ? BD_CITIES_VERSION : '26.12.18.3',
 			'exported_at' => gmdate( 'c' ),
 			'settings'    => $this->get_settings(),
 			'custom_data' => $this->get_custom_data(),
