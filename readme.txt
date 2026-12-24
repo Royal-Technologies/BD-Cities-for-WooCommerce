@@ -7,7 +7,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 6.0
 WC tested up to: 11.3
-Stable tag: 26.12.18.4
+Stable tag: 26.12.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,9 @@ The plugin checks `https://github.com/Royal-Technologies/BD-Cities-for-WooCommer
 3. Classic & Block Checkout with searchable District and City/Area selection.
 
 == Changelog ==
+
+= 26.12.24 =
+* Improvement: Updated About page to use the centralized Royal Hub Showcase client with 24h caching, offline fallback, live stats (26+ plugins, 13+ Laravel suites), promo banner support, and updated brand hero layout.
 
 = 26.12.18.4 =
 * Fix: Closed the Block Checkout City / Area dropdown immediately after clicking or pressing Enter on an item, and prevented a stale React state revert when changing District while a City is already entered.
